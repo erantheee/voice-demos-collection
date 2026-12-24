@@ -1,0 +1,13 @@
+fastapi>=0.165
+uvicorn[standard]>=0.54
+python-multipart>=0.0.34
+python-dotenv>=1.2
+pydantic>=2.14
+httpx>=0.29
+certifi
+google-genai>=3.6
+pillow>=13.0
+resvg-py>=0.5
+pyserial>=3.5
+# 可选：从 B 站等视频提取参考音频
+yt-dlp

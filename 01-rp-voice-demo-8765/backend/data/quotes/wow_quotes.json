@@ -1,0 +1,238 @@
+{
+  "troll": [
+    {
+      "id": "troll_voodoo",
+      "line": "远离巫毒，伙计。",
+      "original_en": "Stay away from da voodoo.",
+      "triggers": ["远离巫毒", "别碰巫毒", "巫毒", "stay away from da voodoo", "voodoo"],
+      "default_tag": "[whispers]"
+    },
+    {
+      "id": "troll_spirits",
+      "line": "灵魂今天很不安分啊，兄弟……",
+      "original_en": "Da spirits be restless, mon.",
+      "triggers": ["灵魂不安", "灵魂躁动", "感觉不对", "spirits be restless"],
+      "default_tag": "[mystically]"
+    },
+    {
+      "id": "troll_horde",
+      "line": "为了部落！让洛阿神灵见证我们的血性！",
+      "original_en": "For the Horde! Taz'dingo!",
+      "triggers": ["为了部落", "for the horde", "冲啊", "塔兹丁苟", "taz'dingo"],
+      "default_tag": "[shouts]"
+    },
+    {
+      "id": "troll_tazdingo",
+      "line": "塔兹丁苟！嘿嘿嘿！",
+      "original_en": "Taz'dingo! Yeaaah!",
+      "triggers": ["塔兹丁苟", "tazdingo", "taz'dingo", "干得漂亮"],
+      "default_tag": "[excited]"
+    },
+    {
+      "id": "troll_greet",
+      "line": "嘿，伙计，愿灵魂与你同在。",
+      "original_en": "Hey mon, spirits be with ya.",
+      "triggers": ["你好", "打招呼", "灵魂与你同在", "hello", "hey mon"],
+      "default_tag": "[warmly]"
+    }
+  ],
+  "night_elf": [
+    {
+      "id": "ne_elune",
+      "line": "愿艾露恩照耀你的前路。",
+      "original_en": "Elune be with you.",
+      "triggers": ["艾露恩", "愿艾露恩", "elune", "祝福", "你好"],
+      "default_tag": "[softly]"
+    },
+    {
+      "id": "ne_ishnu",
+      "line": "伊什努阿拉，旅人。",
+      "original_en": "Ishnu-alah.",
+      "triggers": ["伊什努阿拉", "ishnu-alah", "ishnu alah", "日安"],
+      "default_tag": "[calmly]"
+    },
+    {
+      "id": "ne_nature",
+      "line": "自然终将对亵渎者降下审判。",
+      "original_en": "Nature will rise against you.",
+      "triggers": ["自然审判", "自然不会宽恕", "为了森林", "nature will rise"],
+      "default_tag": "[firmly]"
+    }
+  ],
+  "undead": [
+    {
+      "id": "ud_dark_lady",
+      "line": "黑暗女王在注视着你……",
+      "original_en": "Dark Lady watch over you.",
+      "triggers": ["黑暗女王", "希尔瓦娜斯", "dark lady", "注视着你"],
+      "default_tag": "[whispers]"
+    },
+    {
+      "id": "ud_shadows",
+      "line": "愿阴影永远笼罩你，活人。",
+      "original_en": "Embrace the shadow.",
+      "triggers": ["阴影笼罩", "愿阴影", "再见", "拜拜", "embrace the shadow"],
+      "default_tag": "[coldly]"
+    },
+    {
+      "id": "ud_patience",
+      "line": "耐心点，我可没有活人那么多时间可浪费……呃，好吧，其实我多得是时间。",
+      "original_en": "Patience, discipline.",
+      "triggers": ["快点", "耐心", "等不及了", "patience"],
+      "default_tag": "[sarcastic]"
+    }
+  ],
+  "murloc": [
+    {
+      "id": "murloc_hello",
+      "line": "Mrgl! Mrglll!",
+      "original_en": "Mrgl (Hello)",
+      "triggers": ["你好", "打招呼", "哈喽", "hello", "hi", "早安"],
+      "default_tag": "[excited]"
+    },
+    {
+      "id": "murloc_bye",
+      "line": "Mrglglrgl!",
+      "original_en": "Mrglglrgl (Goodbye)",
+      "triggers": ["再见", "拜拜", "走了", "告辞", "bye", "goodbye"],
+      "default_tag": "[warmly]"
+    },
+    {
+      "id": "murloc_glory",
+      "line": "Frgl!! MRRRGGK!",
+      "original_en": "Frgl (Glory to the Murlocs!)",
+      "triggers": ["荣耀", "为了部落", "为了鱼人", "干得漂亮", "胜利", "glory"],
+      "default_tag": "[shouts]"
+    },
+    {
+      "id": "murloc_charge",
+      "line": "Aaaaaughibbrgubugbugrguburgle!",
+      "original_en": "RwlRwlRwlRwl! (Classic Murloc Aggro Warcry)",
+      "triggers": ["冲啊", "鱼人", "哇啦啦", "mgrl", "mrgl", "开怪", "摇人", "救命"],
+      "default_tag": "[shouts]"
+    }
+  ],
+  "klingon": [
+    {
+      "id": "kl_hello",
+      "line": "nuqneH!",
+      "original_en": "nuqneH! (What do you want? / Greeting)",
+      "triggers": ["你好", "打招呼", "哈喽", "干嘛", "hello", "hi"],
+      "default_tag": "[firmly]"
+    },
+    {
+      "id": "kl_glory",
+      "line": "Qapla'! batlh maHegh!",
+      "original_en": "Success! We die with honor!",
+      "triggers": ["荣耀", "为了部落", "为了联盟", "冲啊", "胜利", "干得漂亮"],
+      "default_tag": "[shouts]"
+    },
+    {
+      "id": "kl_good_day",
+      "line": "Heghlu'meH QaQ jajvam!",
+      "original_en": "Today is a good day to die!",
+      "triggers": ["死", "拼了", "开怪", "决战", "今天是个好日子"],
+      "default_tag": "[roars]"
+    },
+    {
+      "id": "kl_help",
+      "line": "HIboQ! jIHeghlI'!",
+      "original_en": "Help me! I am dying!",
+      "triggers": ["加血", "救命", "救我", "奶妈", "扛不住"],
+      "default_tag": "[shouts]"
+    },
+    {
+      "id": "kl_insult",
+      "line": "petaQ! bIjeghbe'chugh vaj bIHegh!",
+      "original_en": "Fool! Surrender or die!",
+      "triggers": ["蠢货", "废物", "滚", "嘲讽", "投降"],
+      "default_tag": "[sneering]"
+    }
+  ],
+  "goblin": [
+    {
+      "id": "gob_time_money",
+      "line": "嘿嘿，时间就是金钱，我的朋友！",
+      "original_en": "Time is money, friend!",
+      "triggers": ["时间就是金钱", "你好", "打招呼", "交易", "买卖"],
+      "default_tag": "[laughs]"
+    },
+    {
+      "id": "gob_boom",
+      "line": "闪开点，尝尝我刚调好的新发明！",
+      "original_en": "Watch out, here comes the boom!",
+      "triggers": ["炸了", "爆炸", "手雷", "冲啊"],
+      "default_tag": "[excited]"
+    }
+  ],
+  "ooze": [
+    {
+      "id": "ooze_eat",
+      "line": "咕噜……啵！（黏稠吞咽声）",
+      "original_en": "*Glurgle... POP!*",
+      "triggers": ["饿了", "吃", "吞", "咕噜", "冒泡"],
+      "default_tag": "[gurgles]",
+      "sfx_prompt": "Thick viscous green slime bubbling loudly and squelching eagerly like a hungry fantasy ooze monster"
+    }
+  ],
+  "godfrey": [
+    {
+      "id": "godfrey_courtesy",
+      "line": "我受够了繁文缛节！",
+      "original_en": "I've given thee courtesy enough.",
+      "triggers": ["繁文缛节", "受够了", "礼节", "courtesy", "given thee courtesy", "二阶段", "荷莱露"],
+      "default_tag": "[roars]"
+    },
+    {
+      "id": "godfrey_hoarah_loux",
+      "line": "现在，我以战士荷莱·露之名应战！！",
+      "original_en": "Now I fight as Hoarah Loux, Warrior!",
+      "triggers": ["荷莱露", "战士", "应战", "hoarah loux", "warrior", "冲啊"],
+      "default_tag": "[shouts]"
+    },
+    {
+      "id": "godfrey_serosh",
+      "line": "瑟罗斯，你立下大功了……我受够了繁文缛节！",
+      "original_en": "Thou didst me good service, Serosh. I've given thee courtesy enough.",
+      "triggers": ["瑟罗斯", "serosh", "大功", "狮子"],
+      "default_tag": "[dramatically]"
+    },
+    {
+      "id": "godfrey_crown",
+      "line": "唯有强者，方配加冕为王。",
+      "original_en": "Thy strength befits a crown.",
+      "triggers": ["强者", "加冕", "为王", "crown", "干得漂亮", "厉害"],
+      "default_tag": "[firmly]"
+    }
+  ],
+  "godrick": [
+    {
+      "id": "godrick_witness",
+      "line": "哈……哈哈哈哈……诸位先祖啊……敬请——见证！！啊——！！",
+      "original_en": "Forefathers, one and all... Bear witness!",
+      "triggers": ["诸位先祖", "先祖", "敬请见证", "见证", "forefathers", "bear witness", "龙头", "二阶段"],
+      "default_tag": "[screams]"
+    },
+    {
+      "id": "godrick_kneel",
+      "line": "跪下吧！！我乃黄金之王！！",
+      "original_en": "I command thee, kneel! I am the lord of all that is golden!",
+      "triggers": ["跪下", "黄金之王", "kneel", "golden", "冲啊"],
+      "default_tag": "[roars]"
+    },
+    {
+      "id": "godrick_tarnished",
+      "line": "卑微的褪色者啊……竟敢妄想王座？！",
+      "original_en": "Lowly Tarnished, thou'rt unfit even to graft!",
+      "triggers": ["褪色者", "卑微", "妄想", "tarnished", "你好", "打招呼"],
+      "default_tag": "[sneering]"
+    },
+    {
+      "id": "godrick_dragon",
+      "line": "真龙啊，把你的力量借给我吧！！",
+      "original_en": "Mighty dragon, thou'rt a trueborn heir. Lend me thy strength, o kindred!",
+      "triggers": ["真龙", "借给我力量", "dragon", "救命", "加血"],
+      "default_tag": "[hysterical]"
+    }
+  ]
+}

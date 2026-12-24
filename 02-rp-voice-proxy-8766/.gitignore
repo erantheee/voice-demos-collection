@@ -1,0 +1,31 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime user data (privacy)
+backend/data/user_cards.json
+backend/data/user_lore/
+backend/data/user_avatars/
+backend/data/audio_cache/
+backend/data/pixel_avatars/
+backend/data/voice_samples/
+backend/data/custom_voices.json
+backend/data/telemetry.jsonl
+
+# Firmware build artifacts
+firmware/**/build/
+firmware/**/managed_components/
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+*.log

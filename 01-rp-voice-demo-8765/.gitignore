@@ -1,0 +1,35 @@
+# ---- Secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- Python ----
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- ESP-IDF firmware build outputs ----
+firmware/**/build/
+firmware/**/managed_components/
+firmware/**/sdkconfig.old
+
+# ---- Runtime / user data (privacy) ----
+# 用户录制的声纹干声
+backend/data/user_samples/
+# 用户自己保存的角色卡
+backend/data/user_cards.json
+# 运行时生成的立绘缓存（可再生）
+backend/data/avatars/
+
+# ---- Third-party copyrighted audio (do NOT publish) ----
+# 炉石 / B 站提取的配音干声，仅本地用于克隆
+backend/data/cloned_refs/
+# 艾尔登法环等游戏原声
+backend/data/voice_samples/
+
+# ---- OS / editor ----
+.DS_Store
+.idea/
+.vscode/
+*.log

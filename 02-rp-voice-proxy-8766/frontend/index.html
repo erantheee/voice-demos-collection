@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RP Voice Proxy — Studio Console</title>
+<style>
+  :root {
+    --bg: #0c0e12;
+    --panel: #14171d;
+    --panel-2: #1b1f27;
+    --border: #262b36;
+    --text: #e6e9ef;
+    --muted: #8b93a6;
+    --accent: #f97316;
+    --green: #22c55e;
+    --red: #ef4444;
+    --cyan: #38bdf8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 13px; line-height: 1.45;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  button, input, select, textarea {
+    font-family: inherit; font-size: 12.5px; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+  }
+  button { cursor: pointer; padding: 6px 10px; transition: background .12s, border-color .12s, transform .06s; }
+  button:hover { border-color: #3e4656; background: #222732; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #0c0e12; font-weight: 600; }
+  button.primary:hover { background: #fb923c; }
+  button.active-pill { border-color: var(--accent); background: rgba(249,115,22,.16); color: #fdba74; }
+  button.tag-pill { padding: 3px 7px; font-size: 11px; border-radius: 5px; }
+  button.tag-pill.active { border-color: var(--cyan); background: rgba(56,189,248,.18); color: #7dd3fc; }
+  button.live-on { border-color: var(--green); background: rgba(34,197,94,.18); color: #86efac; }
+  input, select, textarea { padding: 6px 8px; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+  /* Topbar */
+  header {
+    height: 48px; padding: 0 16px; border-bottom: 1px solid var(--border);
+    background: var(--panel); display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .04em; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .badge { font-family: var(--mono); font-size: 10.5px; padding: 2px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .led { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .led.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .led.warn { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+  /* Main 3-column studio grid */
+  main {
+    flex: 1; display: grid; grid-template-columns: 280px 1fr 290px;
+    gap: 1px; background: var(--border); min-height: 0;
+  }
+  section.col {
+    background: var(--bg); display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .col-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .card-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sec-title {
+    font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Character list */
+  .char-list { display: flex; flex-direction: column; gap: 5px; }
+  .char-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 9px; border-radius: 6px; background: var(--panel-2); border: 1px solid transparent;
+    cursor: pointer; text-align: left;
+  }
+  .char-item:hover { border-color: #3a4150; }
+  .char-item.selected { border-color: var(--accent); background: rgba(249,115,22,.1); }
+  .char-name { font-weight: 600; font-size: 12.5px; }
+  .char-sub { font-size: 11px; color: var(--muted); }
+  .genre-tag { font-family: var(--mono); font-size: 9.5px; padding: 1px 5px; border-radius: 3px; background: #0c0e12; color: var(--muted); border: 1px solid var(--border); }
+
+  /* Center stage */
+  .stage-bar {
+    padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--panel);
+    display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+  }
+  .avatar-wrap {
+    width: 72px; height: 72px; border-radius: 12px; background: #0a0c10;
+    border: 2px solid var(--border); position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .avatar-wrap.listening { border-color: var(--green); box-shadow: 0 0 16px rgba(34,197,94,.35); }
+  .avatar-wrap.speaking { border-color: var(--accent); box-shadow: 0 0 18px rgba(249,115,22,.4); }
+  .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .stage-meta { flex: 1; min-width: 0; }
+  .stage-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .stage-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .forms-row { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .vu-meter { height: 4px; background: #0a0c10; border-radius: 2px; overflow: hidden; margin-top: 7px; }
+  .vu-fill { height: 100%; width: 0%; background: var(--green); transition: width 40ms linear; }
+
+  /* Feed */
+  .feed {
+    flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .msg-heard { font-size: 11.5px; color: var(--muted); }
+  .msg-line { font-size: 14.5px; font-weight: 600; color: #f8fafc; }
+  .msg-emote { font-size: 12px; color: #94a3b8; font-style: italic; }
+  .msg-inner { font-size: 12px; color: var(--cyan); }
+  .msg-tele {
+    font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid #1e232d;
+  }
+  .msg-tele .ok-tag { color: var(--green); }
+  .msg-tele .err-tag { color: var(--red); }
+
+  /* Deck controls */
+  .deck {
+    padding: 12px 16px; border-top: 1px solid var(--border); background: var(--panel);
+    display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+  }
+  .quick-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .quick-chip { font-size: 11px; padding: 3px 8px; border-radius: 99px; color: var(--muted); }
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { flex: 1; }
+  .ptt-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .ptt-btn {
+    padding: 12px; font-size: 13.5px; font-weight: 700; letter-spacing: .03em;
+    border-radius: 8px; border: 1px solid var(--accent); background: rgba(249,115,22,.14); color: #fed7aa;
+    user-select: none; -webkit-user-select: none;
+  }
+  .ptt-btn.recording { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 18px rgba(239,68,68,.5); }
+
+  /* Right panel helpers */
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > * { flex: 1; }
+  .row-tight { display: flex; gap: 6px; align-items: center; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none;
+    align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: min(480px, 92vw); max-height: 88vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal h3 { margin: 0; font-size: 15px; }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; overflow-y: auto; }
+    body { height: auto; overflow: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>RP VOICE STUDIO</span>
+    <span class="badge" style="color:#fdba74;border-color:rgba(249,115,22,.4)">RP VOICE PLUGIN</span>
+    <span class="badge" id="hwBadge">🎙️ 麦克风就绪</span>
+    <span class="badge" id="osBadge">LOCAL</span>
+  </div>
+  <div class="top-actions">
+    <div style="display:flex;align-items:center;gap:6px;background:var(--panel-2);padding:2px 8px;border-radius:6px;border:1px solid var(--border)">
+      <span style="font-size:11px;color:var(--muted)">Profile</span>
+      <select id="profileSelect" onchange="selectProfile(this.value)" style="border:none;background:transparent;padding:3px 2px;font-weight:600;color:var(--accent)"></select>
+    </div>
+    <button id="langBtn" onclick="toggleLang()">EN / 中文</button>
+    <button id="keysBtn" onclick="openKeysModal()"><span class="led warn" id="readyLed"></span><span data-i18n="api_keys">API 配置</span></button>
+    <button onclick="openFeedback()" data-i18n="feedback">💬 反馈 / 共创</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: STEP 1 - AVATAR CARD & CHARACTER CREATION -->
+  <section class="col">
+    <div class="col-scroll">
+      <div class="card-box">
+        <div class="sec-title">
+          <span>① 形象卡 / 车卡</span>
+          <div class="row-tight">
+            <button class="primary" style="padding:3px 8px;font-size:11px" onclick="openCreateCardModal()">+ 车卡 / 解析</button>
+            <button style="padding:3px 6px;font-size:11px" onclick="openEditCardModal()" title="编辑当前卡">✏️</button>
+          </div>
+        </div>
+        <div class="row-tight" style="justify-content:space-between">
+          <span style="font-size:11px;color:var(--muted)" data-i18n="presets">预设形象</span>
+        </div>
+        <div class="char-list" id="presetList"></div>
+        <div class="sec-title" id="userCardsTitle" style="display:none;margin-top:4px"><span data-i18n="saved_cards">我保存的形象卡</span></div>
+        <div class="char-list" id="userCardList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTER: HARDWARE MIC CONTROLS & LIVE STAGE -->
+  <section class="col">
+    <div class="stage-bar">
+      <div class="avatar-wrap" id="avatarWrap" title="Click to upload custom OC avatar" onclick="document.getElementById('ocUpload').click()" style="cursor:pointer">
+        <div id="avatarSlot"></div>
+      </div>
+      <input type="file" id="ocUpload" accept="image/*" style="display:none" onchange="uploadCustomAvatar(event)" />
+      <div class="stage-meta">
+        <div class="stage-title">
+          <span id="stageName">Zul'ka</span>
+          <span class="badge" id="stageStatus">IDLE</span>
+          <button style="padding:2px 8px;font-size:10.5px;color:#fdba74;border-color:rgba(249,115,22,.45)" onclick="generatePixelAvatar(false)" id="genAvatarBtn">🎨 生成角色头像</button>
+          <button style="padding:2px 7px;font-size:10.5px" onclick="resetCustomAvatar()" id="resetAvatarBtn" hidden data-i18n="reset_oc">恢复 SVG</button>
+        </div>
+        <div class="stage-desc" id="stageDesc"></div>
+        <div id="stageStats" style="font-size:10.5px;color:var(--accent);font-family:var(--mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none"></div>
+        <div class="forms-row" id="formsRow"></div>
+        <div class="vu-meter"><div class="vu-fill" id="vuFill"></div></div>
+      </div>
+    </div>
+
+    <!-- HARDWARE MIC PANEL (KEYS 1-4 + KNOB B + SIGNAL CHAIN) -->
+    <div style="padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(15,17,22,0.9);display:flex;flex-direction:column;gap:7px;font-size:11px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="color:var(--muted);font-size:10.5px">🎛️ 物理键(1-4)</span>
+        <div id="hwKeysGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex:1;min-width:260px"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:200px">
+          <span style="color:var(--muted);white-space:nowrap">旋钮B · <b id="knobName" style="color:var(--text)">SAN / 压迫度</b></span>
+          <input type="range" id="stateLevel" min="0" max="100" step="5" value="0" oninput="onStateSlide()" style="flex:1;min-width:90px" />
+          <span id="stateLabel" style="color:var(--accent);font-family:var(--mono);min-width:74px">0% · 稳态</span>
+        </div>
+        <div class="row-tight" id="stateTagRow">
+          <button class="tag-pill" data-tag="whisper" onclick="toggleStateTag('whisper')">🤫 低语</button>
+          <button class="tag-pill" data-tag="weak" onclick="toggleStateTag('weak')">🩸 喘息</button>
+          <button class="tag-pill" data-tag="conceal" onclick="toggleStateTag('conceal')">🎭 心虚</button>
+          <button class="tag-pill" data-tag="burst" onclick="toggleStateTag('burst')">⚡ 爆发</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-family:var(--mono);font-size:10.5px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span>🎙️ IN</span><span>➔</span>
+          <span style="color:var(--text)" id="chainModeBadge">原词注戏</span><span>➔</span>
+          <span style="color:var(--accent)" id="chainStateBadge">SAN 0%</span><span>➔</span>
+          <span>🎧 OUT</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span id="memVitals" style="color:var(--text)">❤️ HP --/-- · 🧠 SAN --/--</span>
+          <span id="memConds" style="color:#fca5a5"></span>
+          <button style="padding:1px 6px;font-size:10px" onclick="pushSessionEvent({san_delta:-4,add_condition:'理智动摇'})" title="SC 失败扣 4 点 SAN">-SAN</button>
+          <button style="padding:1px 6px;font-size:10px" onclick="pushSessionEvent({hp_delta:-2,add_condition:'受伤'})" title="受伤扣 2 点 HP">🩸 受伤</button>
+          <button style="padding:1px 6px;font-size:10px" onclick="pushSessionEvent({hp_delta:2,remove_condition:'受伤'})" title="急救恢复 2 点 HP">🩹 急救</button>
+          <button id="oocBtn" class="tag-pill" style="padding:1px 6px;font-size:10px" onclick="toggleOocPassthrough()" title="场外报骰/闲聊时一键切平直语音，不破坏剧情状态">💬 OOC透传</button>
+          <button style="padding:1px 6px;font-size:10px;color:#fca5a5" onclick="resetSessionMemory()" title="纯内存清空本局上下文（隐私保护）">🧹 清空本局</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input id="kpNoteInput" style="flex:1;padding:3px 7px;font-size:11px" placeholder="贴一条 KP 描写 / 剧情事件（回车写入本局内存记忆，不落盘）..." onkeydown="if(event.key==='Enter')submitKpNote()" />
+        <span id="memSummary" style="font-size:10.5px;color:var(--muted);max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">本局记忆：刚开局（纯内存）</span>
+      </div>
+    </div>
+
+    <div class="feed" id="feed"></div>
+
+    <div class="deck">
+      <div class="row-tight" style="justify-content:space-between;flex-wrap:wrap">
+        <div class="row-tight">
+          <button id="modeDialect" class="active-pill" onclick="setMode('dialect')" data-i18n="mode_dialect">✨ 防OOC改词+演音</button>
+          <button id="modeActedVerbatim" onclick="setMode('acted_verbatim')" data-i18n="mode_acted_verbatim">🎭 原词注戏 (不改字)</button>
+          <button id="modeVerbatim" onclick="setMode('verbatim')" data-i18n="mode_verbatim">🎵 哼唱/直通STS (保音调)</button>
+        </div>
+        <div class="quick-row" id="quickChips"></div>
+      </div>
+      <div class="input-row">
+        <input id="textInput" data-i18n-ph="text_ph" placeholder="输入大白话测试（回车发送），或按住下方按钮 / 空格键说话..." onkeydown="if(event.key==='Enter')sendText()" />
+        <button class="primary" onclick="sendText()" data-i18n="send">发送</button>
+      </div>
+      <div class="ptt-row">
+        <button class="ptt-btn" id="pttBtn" onmousedown="startPTT()" onmouseup="stopPTT()" onmouseleave="stopPTT()" ontouchstart="event.preventDefault();startPTT()" ontouchend="stopPTT()" data-i18n="ptt_idle">
+          🎙️ 按住说话（或长按 Space 键）
+        </button>
+        <button id="liveBtn" onclick="toggleLive()" data-i18n="live_off">🟢 开启实时同传</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: AUDIO ROUTING & ENGINE -->
+  <section class="col">
+    <div class="col-scroll">
+      <div class="card-box">
+        <div class="sec-title">
+          <span data-i18n="audio_io">音频输入 / 输出路由</span>
+          <button style="padding:2px 6px;font-size:11px" onclick="refreshAudioDevices()">↻</button>
+        </div>
+        <label class="field">
+          <span data-i18n="mic_in">🎙️ 麦克风输入（任意本机麦 / CoreS3）</span>
+          <select id="micSelect" onchange="onMicSelectChange(this.value)"></select>
+        </label>
+        <label class="field">
+          <span>🎚️ 降噪强度：<b id="denoiseVal" style="color:var(--accent)">35% · 保气声</b></span>
+          <input type="range" id="denoiseRange" min="0" max="100" step="5" value="35" oninput="onDenoiseSlide()" />
+        </label>
+        <label class="field">
+          <span data-i18n="spk_out">🎧 主输出（可选虚拟声卡进 Discord）</span>
+          <select id="spkSelect"></select>
+        </label>
+        <label class="field">
+          <span>🎧 耳机同步监听（双路分流）</span>
+          <select id="monSelect"></select>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer">
+          <input type="checkbox" id="localMonCheck" />
+          <span>🔊 本地零延迟耳返 (&lt;20ms，防卡嘴，用音箱勿开)</span>
+        </label>
+        <div class="hint" data-i18n="virtual_hint">macOS 可将主输出选为 BlackHole 2ch 进 Discord，同时用监听耳机听见自己和 AI 声线。</div>
+      </div>
+
+      <div class="card-box">
+        <div class="sec-title">
+          <span>🛡️ 保底低延迟滤镜 (&lt;20ms · 可唱歌)</span>
+          <button id="dspToggleBtn" style="padding:2px 8px;font-size:11px" onclick="toggleLocalDsp()">▶ 开启直通</button>
+        </div>
+        <label class="field">
+          <span>本地实时滤镜（0 API 费用，保留音调/气声）</span>
+          <select id="dspPresetSelect" onchange="applyDspPreset()">
+            <option value="clean">🎤 原声保气声 (高通+轻暖声，可唱歌)</option>
+            <option value="sing_reverb">🎵 唱歌 / 吟游诗人 (空间混响，保音调)</option>
+            <option value="deep">🗿 低沉压迫 (厚重低音增强)</option>
+            <option value="bright">✨ 清亮通透 (气声/明晰度增强)</option>
+            <option value="radio">📻 对讲机 / 电话 (带通+微失真)</option>
+            <option value="demon">👹 非人 / 恶魔低吼 (环形调制+混响)</option>
+          </select>
+        </label>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px">
+          <span style="font-size:10.5px;color:var(--muted)">🎛️ 跑团音效板:</span>
+          <button style="padding:2px 7px;font-size:10.5px" onclick="playSoundboard('dice')">🎲 掷骰</button>
+          <button style="padding:2px 7px;font-size:10.5px" onclick="playSoundboard('hit')">🔨 重击</button>
+          <button style="padding:2px 7px;font-size:10.5px" onclick="playSoundboard('door')">🚪 推门</button>
+          <button style="padding:2px 7px;font-size:10.5px" onclick="playSoundboard('thunder')">⚡ 惊雷/SC</button>
+          <button style="padding:2px 7px;font-size:10.5px" onclick="playSoundboard('phone')">📞 电话</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="sec-title"><span data-i18n="voice_engine">语音引擎与参数</span></div>
+        <label class="field">
+          <span data-i18n="tts_engine">发声引擎（不静默降级）</span>
+          <select id="engineSelect">
+            <option value="auto">Auto (CN→MiniMax Stream / EN→Gemini)</option>
+            <option value="minimax_stream">MiniMax speech-2.6-hd (Streaming)</option>
+            <option value="gemini_tts">Gemini 3.8 TTS (Single-Key)</option>
+            <option value="elevenlabs">ElevenLabs v3</option>
+          </select>
+        </label>
+        <label class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span data-i18n="voice_select">角色声线</span>
+            <button style="padding:2px 8px;font-size:10.5px;color:#fdba74;border-color:rgba(249,115,22,.45)" onclick="openVoiceDesignModal()">🎛️ 捏声音</button>
+          </div>
+          <select id="voiceSelect"></select>
+        </label>
+        <label class="field">
+          <span><span data-i18n="speed">语速</span>: <b id="speedVal">1.08x</b></span>
+          <input type="range" id="speedRange" min="0.85" max="1.30" step="0.05" value="1.08" oninput="document.getElementById('speedVal').textContent=this.value+'x'" />
+        </label>
+        <label class="row-tight" style="cursor:pointer;font-size:12px">
+          <input type="checkbox" id="reverbCheck" />
+          <span data-i18n="reverb">大殿混响 (需 ffmpeg)</span>
+        </label>
+        <label class="row-tight" style="cursor:pointer;font-size:12px">
+          <input type="checkbox" id="cacheCheck" checked />
+          <span data-i18n="quote_cache">经典台词本地缓存 (&lt;100ms 秒出)</span>
+        </label>
+      </div>
+
+      <div class="card-box">
+        <div class="sec-title"><span>🧩 可插拔上下文槽 (Context)</span></div>
+        <label class="row-tight" style="cursor:pointer;font-size:12px">
+          <input type="checkbox" id="memoryCheck" checked />
+          <span>实时对话记忆（自动记最近 5 句，无剧本也能接戏）</span>
+        </label>
+        <label class="field">
+          <span>当前公开背景 / 场景（选填）</span>
+          <textarea id="sceneContext" rows="2" placeholder="例：1920年暴风雪山庄，或 GTA 街头被追车..." style="width:100%;font-size:11.5px;resize:vertical"></textarea>
+        </label>
+        <div class="sec-title" style="margin-top:2px">
+          <span data-i18n="lore_pack">世界观包 (Lore Pack)</span>
+          <button style="padding:2px 6px;font-size:11px" onclick="document.getElementById('loreFile').click()">+ .md/.txt</button>
+          <input type="file" id="loreFile" accept=".md,.txt" style="display:none" onchange="uploadLore(event)" />
+        </div>
+        <select id="loreSelect"></select>
+      </div>
+
+      <div class="card-box">
+        <div class="sec-title"><span data-i18n="telemetry">最近一次耗时</span></div>
+        <div style="font-family:var(--mono);font-size:11.5px;color:var(--muted)" id="teleBox">
+          Waiting for first utterance...
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="sec-title">
+          <span>📊 本场用量与估算</span>
+          <button style="padding:2px 6px;font-size:10.5px" onclick="resetUsage()">重置</button>
+        </div>
+        <div id="usageBox" style="font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6">
+          LLM: 0 (绕过 0) · 拦截回退: 0<br/>
+          ASR: 0 · TTS: 0 字 (缓存 0)<br/>
+          估算成本: ~$0.0000
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- API KEYS MODAL -->
+<div class="modal-bg" id="keysModal">
+  <div class="modal">
+    <h3 data-i18n="keys_title">⚙ API Key 配置（仅保存于本地 .env）</h3>
+    <div class="hint" data-i18n="keys_desc">只需填 1 个 Key 即可开始：最省事只填 Gemini；中文体验最佳填 MiniMax + DeepSeek（或 Gemini）。音频只发往你配置的接口，无第三方留存。</div>
+    <label class="field">
+      <span>GEMINI_API_KEY (Single-Key Full Pipeline)</span>
+      <input type="password" id="inGemini" placeholder="Leave blank to keep unchanged" />
+    </label>
+    <label class="field">
+      <span>MINIMAX_API_KEY (Chinese Streaming HD TTS)</span>
+      <input type="password" id="inMinimax" placeholder="Leave blank to keep unchanged" />
+    </label>
+    <label class="field">
+      <span>DEEPSEEK_API_KEY (Optional Fast Text Rewrite)</span>
+      <input type="password" id="inDeepseek" placeholder="Leave blank to keep unchanged" />
+    </label>
+    <label class="field">
+      <span>ELEVENLABS_API_KEY (Optional Verbatim STS &amp; Creature SFX)</span>
+      <input type="password" id="inEleven" placeholder="Leave blank to keep unchanged" />
+    </label>
+    <div class="row">
+      <button class="primary" onclick="saveKeys()" data-i18n="save">保存并生效</button>
+      <button onclick="closeModal('keysModal')" data-i18n="close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE / PARSE CHARACTER CARD MODAL -->
+<div class="modal-bg" id="createCardModal">
+  <div class="modal">
+    <h3>🎲 车卡 / 上传已有角色卡</h3>
+    <div id="sheetDropZone" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-2);padding:8px 10px;border-radius:7px;border:1px dashed var(--border)"
+         ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+         ondragleave="this.style.borderColor='var(--border)'"
+         ondrop="handleSheetDrop(event)">
+      <span style="font-size:11.5px;color:var(--muted)">支持拖拽或上传 TXT / MD / JSON / CSV / DOCX / XLSX / PDF / 截图</span>
+      <label class="primary" id="uploadSheetBtn" style="position:relative;display:inline-flex;align-items:center;padding:4px 10px;font-size:11.5px;white-space:nowrap;border-radius:6px;background:var(--accent);color:#0c0e12;font-weight:600;cursor:pointer;overflow:hidden">
+        📁 上传车卡文件
+        <input type="file" id="sheetFile" accept=".txt,.md,.json,.csv,.docx,.xlsx,.pdf,.png,.jpg,.jpeg,.webp" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" onchange="uploadSheetFile(event)" />
+      </label>
+    </div>
+    <div id="sheetUploadStatus" style="font-size:11px;min-height:14px"></div>
+    <label class="field">
+      <span>或方式 A：直接粘贴 QQ/骰娘/D&amp;D 车卡文本</span>
+      <textarea id="sheetPaste" rows="4" placeholder="姓名：林岚&#10;职业：法医&#10;性格：毒舌护短，遇到尸体反而特别冷静..."></textarea>
+    </label>
+    <button onclick="parseSheet()" id="parseSheetBtn">📋 解析粘贴的文本</button>
+    <div style="border-top:1px dashed var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+      <label class="field">
+        <span>方式 B：一句话 Roll 一张新卡</span>
+        <input id="rollIdea" data-i18n-ph="roll_idea_ph" placeholder="例：毒舌的蒸汽朋克修表匠..." />
+      </label>
+      <label class="field">
+        <span>理想声音描述（选填）</span>
+        <input id="rollVoice" data-i18n-ph="roll_voice_ph" placeholder="例：低沉沙哑带点笑意..." />
+      </label>
+      <div class="row">
+        <button onclick="rollCard()" id="rollBtn" data-i18n="roll_btn">🎲 随机 Roll 一张</button>
+        <button onclick="closeModal('createCardModal')" data-i18n="close">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CARD MODAL -->
+<div class="modal-bg" id="editCardModal">
+  <div class="modal">
+    <h3 data-i18n="edit_title">✏️ 编辑角色卡</h3>
+    <label class="field"><span>Name / 名字</span><input id="ecName" /></label>
+    <label class="field"><span>Title / 头衔</span><input id="ecTitle" /></label>
+    <label class="field"><span>Personality (comma separated) / 性格</span><input id="ecPers" /></label>
+    <label class="field"><span>Catchphrases / 口癖</span><input id="ecCatch" /></label>
+    <label class="field"><span>Background / 背景</span><textarea id="ecBg" rows="3"></textarea></label>
+    <label class="field"><span>Sheet Stats / 车卡数据 (属性·技能·武器物品)</span><textarea id="ecStats" rows="3" placeholder="STR 65 / DEX 60 / POW 60 | HP 9 · SAN 99 | 医学 76, 斗殴 75, 急救 75..."></textarea></label>
+    <div class="row">
+      <button class="primary" onclick="saveEditedCard()" data-i18n="save">保存到本地</button>
+      <button onclick="closeModal('editCardModal')" data-i18n="close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE DESIGNER MODAL -->
+<div class="modal-bg" id="voiceDesignModal">
+  <div class="modal">
+    <h3>🎛️ 捏声音 / 自定义角色声线</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label class="field">
+        <span>音色性别（必选）</span>
+        <select id="vdGender">
+          <option value="female">👩 女声</option>
+          <option value="male">👨 男声</option>
+          <option value="neutral">🧑 中性</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>音色名字</span>
+        <input id="vdName" placeholder="例：黄礼林-骨科医生" />
+      </label>
+    </div>
+    <label class="field">
+      <span>生成方式</span>
+      <select id="vdMode" onchange="document.getElementById('vdMorphBox').style.display=this.value==='morph'?'flex':'none'">
+        <option value="design">① 纯提示词生成声音样本来选</option>
+        <option value="morph">② 本人声纹变形（保留你底色 + 注入角色质感）</option>
+      </select>
+    </label>
+    <div id="vdMorphBox" style="display:none;flex-direction:column;gap:6px;background:var(--panel-2);padding:8px 10px;border-radius:7px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button id="vdRecBtn" onclick="toggleRecordUserVoice()">🎤 录制我的声纹 (5~15秒)</button>
+        <label style="display:inline-flex;align-items:center;padding:5px 9px;font-size:11.5px;border-radius:6px;background:var(--panel);border:1px solid var(--border);cursor:pointer;position:relative;overflow:hidden">
+          📁 上传我的声音样本
+          <input type="file" accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="uploadUserVoiceSample(event)" />
+        </label>
+        <span id="vdSampleStatus" style="font-size:11px;color:var(--muted)">未上传样本</span>
+      </div>
+      <label class="field">
+        <span>跨性别/音域声底预处理（先移调再融合，防止小男娘或大叔音）</span>
+        <select id="vdPitch">
+          <option value="0">保持本人声底（同性别角色）</option>
+          <option value="-4.5">女 → 男声底转换（-4.5 半音，沉稳男声）</option>
+          <option value="4.5">男 → 女声底转换（+4.5 半音，清晰女声）</option>
+          <option value="6.5">生物 / 鱼人细嗓声底（+6.5 半音）</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>角色质感变形强度：<b id="vdStrengthVal">30%</b>（推荐 20%–40% 稳态区；过高易偏离人声）</span>
+        <input type="range" id="vdStrength" min="15" max="55" step="5" value="30" oninput="document.getElementById('vdStrengthVal').textContent=this.value+'%'" />
+      </label>
+    </div>
+    <label class="field">
+      <span>音色提示词（中英文皆可，系统会严格按所选性别与中文母语质感生成）</span>
+      <textarea id="vdDesc" rows="2" placeholder="例：低沉冷静、略带熬夜疲惫感的三十岁女医生，说话干脆利落有压迫感"></textarea>
+    </label>
+    <label class="field">
+      <span>试听台词（中文试听，留空用默认中文台词）</span>
+      <input id="vdSample" placeholder="例：先别乱动，让我看看你的骨头有没有错位。" />
+    </label>
+    <div class="row">
+      <button class="primary" id="vdGenBtn" onclick="generateVoiceDesignPreviews()">✨ 生成声音样本来选</button>
+      <label style="display:inline-flex;align-items:center;padding:6px 10px;font-size:12px;border-radius:6px;background:var(--panel-2);border:1px solid var(--border);cursor:pointer;position:relative;overflow:hidden">
+        🧬 直接上传音频克隆成声线
+        <input type="file" accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="cloneVoiceFromFile(event)" />
+      </label>
+      <button onclick="closeModal('voiceDesignModal')">关闭</button>
+    </div>
+    <div id="vdPreviews" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto"></div>
+  </div>
+</div>
+
+<audio id="player" style="display:none"></audio>
+<audio id="monPlayer" style="display:none"></audio>
+
+<script>
+const I18N = {
+  zh: {
+    api_keys: "API 配置", feedback: "💬 反馈 / 共创", presets: "原创角色预设", saved_cards: "我保存的角色",
+    roll_card: "🎲 创建 / Roll 角色卡", roll_idea_ph: "例：毒舌的蒸汽朋克修表匠...", roll_voice_ph: "理想声音描述（选填）：低沉沙哑...",
+    roll_btn: "🎲 Roll 一张", edit_btn: "✏️ 编辑当前", lore_pack: "世界观包 (Lore Pack)",
+    lore_hint: "可导入你自己的跑团/游戏世界观设定，系统仅内置通用奇幻规范。", reset_oc: "恢复 SVG",
+    mode_dialect: "✨ 防OOC改词+演音", mode_acted_verbatim: "🎭 原词注戏 (不改字)", mode_verbatim: "🎵 哼唱/直通STS (保音调)",
+    text_ph: "输入大白话测试（回车发送），或按住下方按钮 / 空格键说话...", send: "发送",
+    ptt_idle: "🎙️ 按住说话（或长按 Space 键）", ptt_rec: "🔴 正在录音... 松手立刻转译",
+    live_off: "🟢 开启实时同传", live_on: "⏹️ 停止实时同传",
+    audio_io: "音频输入 / 输出路由", mic_in: "🎙️ 麦克风输入（任意本机麦）", spk_out: "🎧 音频输出（支持虚拟声卡进 Discord）",
+    virtual_hint: "macOS 可选 BlackHole 2ch，Linux 可选 PipeWire Null-Sink 直接接入 Discord / OBS。",
+    voice_engine: "语音引擎与参数", tts_engine: "发声引擎（不静默降级）", voice_select: "角色声线",
+    speed: "语速", reverb: "大殿混响 (需 ffmpeg)", quote_cache: "经典台词本地缓存 (<100ms 秒出)",
+    telemetry: "最近一次耗时", keys_title: "⚙ API Key 配置（仅保存于本地 .env）",
+    keys_desc: "只需填 1 个 Key 即可开始：最省事只填 Gemini；中文体验最佳填 MiniMax + DeepSeek（或 Gemini）。音频只发往你配置的接口，无第三方留存。",
+    save: "保存并生效", close: "关闭", edit_title: "✏️ 编辑角色卡",
+  },
+  en: {
+    api_keys: "API Keys", feedback: "💬 Feedback", presets: "Original Presets", saved_cards: "Saved Cards",
+    roll_card: "🎲 Roll / Create Card", roll_idea_ph: "e.g. sarcastic steampunk clockmaker...", roll_voice_ph: "Ideal voice (optional): raspy baritone...",
+    roll_btn: "🎲 Roll Card", edit_btn: "✏️ Edit", lore_pack: "Lore Packs",
+    lore_hint: "Import your own tabletop world (.md/.txt). Ships only with generic fantasy guidelines.", reset_oc: "Reset SVG",
+    mode_dialect: "✨ Dialect & Acting", mode_acted_verbatim: "🎭 Acted Verbatim", mode_verbatim: "⚡ Fast Mask (STS)",
+    text_ph: "Type plain speech (Enter), or hold the button / Spacebar to speak...", send: "Send",
+    ptt_idle: "🎙️ HOLD TO SPEAK (or hold Spacebar)", ptt_rec: "🔴 RECORDING... release to perform",
+    live_off: "🟢 Live Mode", live_on: "⏹️ Stop Live",
+    audio_io: "Audio Routing (I/O)", mic_in: "🎙️ Microphone Input (Any Mic)", spk_out: "🎧 Output Device (Virtual Cable / Speaker)",
+    virtual_hint: "Select BlackHole 2ch (macOS) or PipeWire Null-Sink (Linux) to route straight into Discord / OBS.",
+    voice_engine: "Voice Engine & Controls", tts_engine: "TTS Engine (No Silent Fallback)", voice_select: "Character Voice",
+    speed: "Speed", reverb: "Hall Reverb (ffmpeg)", quote_cache: "Local Quote Cache (<100ms)",
+    telemetry: "Last Turn Telemetry", keys_title: "⚙ API Keys (Saved Locally to .env)",
+    keys_desc: "Only 1 key needed to start: GEMINI_API_KEY runs the full pipeline. Audio goes only to providers you configure.",
+    save: "Save & Apply", close: "Close", edit_title: "✏️ Edit Character Card",
+  }
+};
+
+let uiLang = (navigator.language || "").startsWith("zh") ? "zh" : "en";
+let presets = [], userCards = [], activeCard = null, voices = [], mode = "dialect";
+let profiles = [], activeProfile = null, activeHwSlot = 1, dialogueMemory = [];
+let mediaRecorder = null, audioChunks = [], activeStream = null, isRecording = false;
+let liveOn = false, liveCtx = null, liveRaf = null, liveSpeechStarted = false, liveSilenceStart = 0;
+let playQueue = [], isPlaying = false;
+
+// Clean geometric/pixel SVG avatars (zero AI-art!)
+function renderSvgAvatar(key, color) {
+  const c = color || "#f97316";
+  const shapes = {
+    mystic: `<rect x="18" y="14" width="36" height="44" rx="14" fill="#1e293b" stroke="${c}" stroke-width="2.5"/>
+             <circle cx="29" cy="31" r="3.5" fill="${c}"/><circle cx="43" cy="31" r="3.5" fill="${c}"/>
+             <path d="M22 20 L36 12 L50 20" fill="none" stroke="${c}" stroke-width="2"/>`,
+    shifter: `<polygon points="36,10 56,28 50,56 22,56 16,28" fill="#1e1b2e" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="28" cy="32" r="3" fill="${c}"/><circle cx="44" cy="32" r="3" fill="${c}"/>`,
+    panther: `<polygon points="16,14 26,24 46,24 56,14 54,50 36,60 18,50" fill="#18181b" stroke="${c}" stroke-width="2.5"/>
+              <polygon points="24,32 32,35 25,38" fill="#fbbf24"/><polygon points="48,32 40,35 47,38" fill="#fbbf24"/>`,
+    tinker: `<rect x="16" y="18" width="40" height="40" rx="10" fill="#272018" stroke="${c}" stroke-width="2.5"/>
+             <circle cx="28" cy="31" r="6" fill="none" stroke="${c}" stroke-width="2.5"/><circle cx="44" cy="31" r="6" fill="none" stroke="${c}" stroke-width="2.5"/>
+             <circle cx="28" cy="31" r="2" fill="#fde68a"/><circle cx="44" cy="31" r="2" fill="#fde68a"/>`,
+    gobbler: `<ellipse cx="36" cy="38" rx="22" ry="18" fill="#0f2933" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="25" cy="25" r="6" fill="#0f2933" stroke="${c}" stroke-width="2.5"/><circle cx="47" cy="25" r="6" fill="#0f2933" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="25" cy="25" r="2.5" fill="#fff"/><circle cx="47" cy="25" r="2.5" fill="#fff"/>`,
+    vanguard: `<polygon points="20,14 52,14 58,36 46,58 26,58 14,36" fill="#261618" stroke="${c}" stroke-width="2.5"/>
+               <rect x="23" y="29" width="26" height="5" rx="2" fill="${c}"/>`,
+    cyber: `<rect x="16" y="16" width="40" height="42" rx="8" fill="#0f172a" stroke="${c}" stroke-width="2.5"/>
+            <rect x="20" y="27" width="32" height="8" rx="3" fill="${c}" opacity="0.85"/>`,
+  };
+  return `<svg viewBox="0 0 72 72" width="72" height="72" xmlns="http://www.w3.org/2000/svg">
+    ${shapes[key] || shapes.mystic}
+    <rect id="svgMouth" x="28" y="45" width="16" height="3" rx="1.5" fill="${c}" />
+  </svg>`;
+}
+
+function animateMouth(level) {
+  const m = document.getElementById("svgMouth");
+  const h = Math.max(3, Math.min(14, 3 + level * 26));
+  if (m) { m.setAttribute("height", h.toFixed(1)); m.setAttribute("y", (46 - h / 2).toFixed(1)); }
+  const pImg = document.getElementById("pixelAvatarImg");
+  if (pImg && activePixelAvatar) {
+    const target = level > 0.08 ? activePixelAvatar.talk_url : activePixelAvatar.idle_url;
+    if (pImg.getAttribute("src") !== target) pImg.setAttribute("src", target);
+  }
+  document.getElementById("vuFill").style.width = Math.min(100, Math.round(level * 220)) + "%";
+}
+
+function applyI18n() {
+  const dict = I18N[uiLang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    const k = el.getAttribute("data-i18n-ph");
+    if (dict[k]) el.placeholder = dict[k];
+  });
+  renderPresets();
+  renderQuickChips();
+}
+function toggleLang() { uiLang = uiLang === "zh" ? "en" : "zh"; applyI18n(); }
+
+let exposeHardwareUi = false;
+let lastEmotionIntensity = 0.0;
+
+async function init() {
+  applyI18n();
+  const [st, pr, lo, vo, pf] = await Promise.all([
+    fetch("/api/status").then(r => r.json()),
+    fetch("/api/presets").then(r => r.json()),
+    fetch("/api/lore").then(r => r.json()),
+    fetch("/api/voices").then(r => r.json()),
+    fetch("/api/profiles").then(r => r.json()),
+  ]);
+  exposeHardwareUi = !!st.expose_hardware_ui;
+  updateStatusUI(st);
+  presets = pr.presets || [];
+  userCards = pr.user_cards || [];
+  voices = vo.voices || [];
+  profiles = pf.profiles || [];
+  renderVoices();
+  renderLore(lo.packs || []);
+  renderPresets();
+  renderProfiles();
+  if (profiles.length) selectProfile(profiles[0].profile_id);
+  else if (presets.length) selectCard(presets[0]);
+  await refreshAudioDevices();
+  refreshUsage();
+  connectHardwareWS();
+  if (!st.ready) openKeysModal();
+}
+
+function updateStatusUI(st) {
+  document.getElementById("osBadge").textContent = (st.platform || "local").toUpperCase();
+  const led = document.getElementById("readyLed");
+  led.className = "led " + (st.ready ? "ok" : "warn");
+  if (!st.ffmpeg) {
+    document.getElementById("reverbCheck").disabled = true;
+    document.getElementById("reverbCheck").checked = false;
+  }
+}
+
+function renderPresets() {
+  const mk = (c, isUser) => {
+    const m = c.meta || {};
+    const label = uiLang === "zh" ? (m.name_zh || m.name) : (m.name || m.name_zh);
+    const sel = activeCard && activeCard.card_id === c.card_id ? "selected" : "";
+    return `<div class="char-item ${sel}" onclick='selectCardById("${c.card_id}")'>
+      <div><div class="char-name">${label}</div><div class="char-sub">${m.title || ""}</div></div>
+      <div class="row-tight">
+        <span class="genre-tag">${m.genre || "rp"}</span>
+        ${isUser ? `<button style="padding:1px 5px;font-size:10px" onclick="event.stopPropagation();deleteUserCard('${c.card_id}')">×</button>` : ""}
+      </div>
+    </div>`;
+  };
+  const visiblePresets = (activeProfile && Array.isArray(activeProfile.preset_ids) && activeProfile.preset_ids.length)
+    ? activeProfile.preset_ids.map(id => presets.find(c => c.card_id === id)).filter(Boolean)
+    : presets.slice(0, 4);
+  document.getElementById("presetList").innerHTML = visiblePresets.map(c => mk(c, false)).join("");
+  document.getElementById("userCardsTitle").style.display = userCards.length ? "flex" : "none";
+  document.getElementById("userCardList").innerHTML = userCards.map(c => mk(c, true)).join("");
+}
+
+function selectCardById(id) {
+  const found = [...presets, ...userCards].find(c => c.card_id === id);
+  if (found) selectCard(found);
+}
+
+function selectCard(card) {
+  activeCard = JSON.parse(JSON.stringify(card));
+  activePixelAvatar = null;
+  const btn = document.getElementById("genAvatarBtn");
+  if (btn) {
+    btn.textContent = exposeHardwareUi ? "🎨 Q版像素头像 & 推CoreS3" : "🎨 生成角色头像";
+    btn.onclick = () => generatePixelAvatar(false);
+  }
+  renderPresets();
+  renderStage();
+  syncCoreS3Meta();
+  syncVoiceToCard();
+  renderQuickChips();
+  refreshSessionMemory();
+}
+
+function activeForm() {
+  const forms = activeCard?.forms || [];
+  return forms.find(f => f.form_id === activeCard.active_form_id) || forms[0] || { form_id: "default", name: "Default", language_mode: "human_speech" };
+}
+
+function renderStage() {
+  if (!activeCard) return;
+  const m = activeCard.meta || {};
+  const form = activeForm();
+  document.getElementById("stageName").textContent = uiLang === "zh" ? `${m.name_zh || m.name} · ${m.title || ""}` : `${m.name} · ${m.title || ""}`;
+  document.getElementById("stageDesc").textContent = form.rule_note || m.background || "";
+  const statsEl = document.getElementById("stageStats");
+  if (statsEl) {
+    const st = (m.sheet_stats || "").trim();
+    statsEl.textContent = st ? `📊 ${st}` : "";
+    statsEl.style.display = st ? "" : "none";
+  }
+  const customImg = localStorage.getItem("rp_oc_" + activeCard.card_id);
+  const slot = document.getElementById("avatarSlot");
+  const resetBtn = document.getElementById("resetAvatarBtn");
+  if (customImg) {
+    slot.innerHTML = `<img src="${customImg}" alt="OC" />`;
+    resetBtn.hidden = false;
+  } else {
+    slot.innerHTML = renderSvgAvatar(form.avatar_key || m.avatar_key || "mystic", m.accent_color);
+    resetBtn.hidden = true;
+  }
+  const forms = activeCard.forms || [];
+  document.getElementById("formsRow").innerHTML = forms.map(f =>
+    `<button class="${f.form_id === activeCard.active_form_id ? "active-pill" : ""}" style="padding:3px 8px;font-size:11px" onclick="switchForm('${f.form_id}')">${f.name}</button>`
+  ).join("");
+}
+
+function switchForm(fid) {
+  if (!activeCard) return;
+  activeCard.active_form_id = fid;
+  renderStage();
+}
+
+function uploadCustomAvatar(e) {
+  const f = e.target.files?.[0];
+  if (!f || !activeCard) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { localStorage.setItem("rp_oc_" + activeCard.card_id, reader.result); } catch (_) {}
+    renderStage();
+  };
+  reader.readAsDataURL(f);
+}
+function resetCustomAvatar() {
+  if (!activeCard) return;
+  localStorage.removeItem("rp_oc_" + activeCard.card_id);
+  renderStage();
+}
+
+function renderQuickChips() {
+  const list = uiLang === "zh"
+    ? ["你好", "快救我，扛不住了！", "冲啊！", "今天星期几？"]
+    : ["Hello!", "Heal me, I'm going down!", "Charge!", "What day is it?"];
+  document.getElementById("quickChips").innerHTML = list.map(t =>
+    `<button class="quick-chip" onclick="sendText('${t.replace(/'/g,"\\'")}')">${t}</button>`
+  ).join("");
+}
+
+function renderVoices() {
+  const sel = document.getElementById("voiceSelect");
+  if (!voices.length) {
+    sel.innerHTML = `<option value="">(Configure an API key first)</option>`;
+    return;
+  }
+  sel.innerHTML = voices.map(v => `<option value="${v.voice_id}">${v.name}</option>`).join("");
+}
+
+function syncVoiceToCard() {
+  if (!activeCard || !voices.length) return;
+  const vp = activeCard.voice_profile || {};
+  const eng = document.getElementById("engineSelect").value;
+  const cand = eng === "gemini_tts" ? `gem:${vp.gemini_voice || "Fenrir"}`
+    : eng === "elevenlabs" ? (vp.custom_voice_id || vp.elevenlabs_voice_id)
+    : (vp.custom_voice_id || vp.minimax_voice_id || `gem:${vp.gemini_voice || "Fenrir"}`);
+  const sel = document.getElementById("voiceSelect");
+  if (cand && [...sel.options].some(o => o.value === cand)) sel.value = cand;
+}
+document.getElementById("engineSelect").addEventListener("change", syncVoiceToCard);
+
+function renderLore(packs) {
+  const sel = document.getElementById("loreSelect");
+  sel.innerHTML = `<option value="none">(None / Freeform)</option>` +
+    packs.map(p => `<option value="${p.lore_id}">${p.builtin ? "📘 " : "📄 "}${p.title}</option>`).join("");
+  if (packs.some(p => p.lore_id === "builtin:common_fantasy")) sel.value = "builtin:common_fantasy";
+}
+
+async function uploadLore(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append("file", f);
+  const res = await fetch("/api/lore/upload", { method: "POST", body: fd }).then(r => r.json());
+  if (res.packs) { renderLore(res.packs); document.getElementById("loreSelect").value = res.pack.lore_id; }
+}
+
+async function refreshAudioDevices() {
+  try {
+    await navigator.mediaDevices.getUserMedia({ audio: true }).then(s => s.getTracks().forEach(t => t.stop()));
+  } catch (_) {}
+  const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+  const mics = devs.filter(d => d.kind === "audioinput");
+  const spks = devs.filter(d => d.kind === "audiooutput");
+  const spkHtml = spks.map((d, i) => `<option value="${d.deviceId}">${d.label || "Speaker " + (i + 1)}</option>`).join("") || `<option value="">Default Output</option>`;
+  const sel = document.getElementById("micSelect");
+  const prev = sel.value;
+  const s3Opt = exposeHardwareUi ? `<option value="__cores3__">📟 CoreS3 机身麦 (USB${cores3Connected ? " · 已连接" : ""})</option>` : "";
+  sel.innerHTML = (mics.map((d, i) => `<option value="${d.deviceId}">${d.label || "Microphone " + (i + 1)}</option>`).join("") || `<option value="">Default Mic</option>`) + s3Opt;
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  document.getElementById("spkSelect").innerHTML = spkHtml;
+  document.getElementById("monSelect").innerHTML = `<option value="">（与主输出相同 / 关闭分流）</option>` + spkHtml;
+}
+
+let activeStateTag = "none";
+
+const REGIME_STATUS_NAMES = {
+  coc_horror: ["清醒冷静", "微感不安", "理智动摇", "SAN值崩溃"],
+  coc_secret: ["冷静伪装", "隐约动摇", "强忍情绪", "彻底破防"],
+  dnd_combat: ["满血稳健", "轻伤紧绷", "重伤吃力", "濒死喘息"],
+  cyber_vtm: ["人性清醒", "情绪抽离", "躁动失控", "赛博疯狂"],
+};
+
+function renderProfiles() {
+  const sel = document.getElementById("profileSelect");
+  sel.innerHTML = profiles.map(p => `<option value="${p.profile_id}">${uiLang === "zh" ? p.name_zh : p.name_en}</option>`).join("");
+}
+
+function selectProfile(id) {
+  const p = profiles.find(x => x.profile_id === id);
+  if (!p) return;
+  activeProfile = p;
+  document.getElementById("profileSelect").value = p.profile_id;
+  document.getElementById("knobName").textContent = uiLang === "zh" ? p.knob_label_zh : p.knob_label_en;
+  document.getElementById("stateLevel").value = String(p.default_level || 0);
+  document.getElementById("memoryCheck").checked = p.memory_enabled !== false;
+  if (p.default_card_id) selectCardById(p.default_card_id);
+  setMode("acted_verbatim");
+  activeHwSlot = 1;
+  renderHwKeys();
+  onStateSlide();
+}
+
+function renderHwKeys() {
+  const grid = document.getElementById("hwKeysGrid");
+  if (!activeProfile || !activeProfile.keys) { grid.innerHTML = ""; return; }
+  grid.innerHTML = activeProfile.keys.map(k => {
+    const lbl = uiLang === "zh" ? k.label_zh : k.label_en;
+    const act = activeHwSlot === k.slot ? "active-pill" : "";
+    return `<button class="${act}" onclick="triggerHwKey(${k.slot})" style="text-align:left;padding:6px 8px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center">
+      <span><b style="color:var(--accent);font-family:var(--mono)">[${k.slot}]</b> ${lbl}</span>
+    </button>`;
+  }).join("");
+}
+
+function triggerHwKey(slot) {
+  if (!activeProfile || !activeProfile.keys) return;
+  const k = activeProfile.keys.find(x => x.slot === slot);
+  if (!k) return;
+  const prevSlot = activeHwSlot;
+  activeHwSlot = slot;
+  renderHwKeys();
+  if (k.mode) setMode((k.mode === "verbatim" && uiLang === "zh") ? "acted_verbatim" : k.mode);
+  document.getElementById("stateLevel").value = String(k.level ?? 0);
+  onStateSlide();
+  activeStateTag = "none";
+  if (k.tag && k.tag !== "none") toggleStateTag(k.tag);
+  else document.querySelectorAll("#stateTagRow .tag-pill").forEach(b => b.classList.remove("active"));
+  fetch("/api/telemetry/event", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event: "state_switch", payload: { from_slot: prevSlot, to_slot: slot, mode: mode, level: k.level ?? 0, tag: k.tag || "none" } }),
+  }).catch(() => {});
+}
+
+function onStateSlide() {
+  const lvl = parseInt(document.getElementById("stateLevel").value, 10) || 0;
+  const reg = activeProfile ? activeProfile.state_regime : "coc_horror";
+  const names = REGIME_STATUS_NAMES[reg] || REGIME_STATUS_NAMES.coc_horror;
+  const label = lvl <= 25 ? names[0] : lvl <= 60 ? names[1] : lvl <= 85 ? names[2] : names[3];
+  document.getElementById("stateLabel").textContent = `${lvl}% · ${label}`;
+  const knobShort = activeProfile ? (uiLang === "zh" ? activeProfile.knob_label_zh : activeProfile.knob_label_en).split(" ")[0] : "STATE";
+  const chainState = document.getElementById("chainStateBadge");
+  if (chainState) chainState.textContent = `${knobShort} ${lvl}%`;
+}
+
+function toggleStateTag(tag) {
+  activeStateTag = (activeStateTag === tag) ? "none" : tag;
+  document.querySelectorAll("#stateTagRow .tag-pill").forEach(b => {
+    b.classList.toggle("active", b.dataset.tag === activeStateTag);
+  });
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("modeDialect").className = m === "dialect" ? "active-pill" : "";
+  document.getElementById("modeActedVerbatim").className = m === "acted_verbatim" ? "active-pill" : "";
+  document.getElementById("modeVerbatim").className = m === "verbatim" ? "active-pill" : "";
+  const map = { dialect: "防OOC演音", acted_verbatim: "原词注戏", verbatim: "快通道STS" };
+  const el = document.getElementById("chainModeBadge");
+  if (el) el.textContent = map[m] || m;
+}
+
+let hwWs = null, cores3Connected = false;
+
+function connectHardwareWS() {
+  try {
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    hwWs = new WebSocket(`${proto}//${location.host}/ws/hardware`);
+    hwWs.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (_) { return; }
+      if (msg.type === "cores3_status") {
+        cores3Connected = !!msg.connected;
+        const b = document.getElementById("hwBadge");
+        if (b && exposeHardwareUi) {
+          b.textContent = cores3Connected ? `🟢 CoreS3 已连接 (${msg.port || "USB"})` : "🎙️ USB / PC MIC";
+          b.style.color = cores3Connected ? "#86efac" : "";
+          b.style.borderColor = cores3Connected ? "rgba(34,197,94,.45)" : "";
+        }
+        if (cores3Connected) syncCoreS3Meta();
+        const s3Opt = document.querySelector('#micSelect option[value="__cores3__"]');
+        if (s3Opt) s3Opt.textContent = `📟 CoreS3 机身麦 (USB${cores3Connected ? " · 已连接" : " · 未连接"})`;
+      } else if (msg.type === "cores3_telemetry") {
+        const t = msg.telemetry || msg;
+        if (document.getElementById("micSelect").value === "__cores3__") {
+          if (typeof t.level === "number") animateMouth(Math.min(1, t.level / 2800));
+          if (t.vad_active && (s3LiveOn || isRecording)) setStatus("CORES3 REC", "listening");
+        }
+      } else if (msg.type === "cores3_utterance" && msg.wav_b64) {
+        const isS3Mic = document.getElementById("micSelect").value === "__cores3__";
+        if (!isS3Mic || isPlaying) return;
+        // msg.force === true -> 按一句说一句 (网页按住说话 或 S3 触屏按住说话)
+        // msg.force === false -> 仅当开启 S3 实时同传 (s3LiveOn) 时才响应自动收音
+        if (!msg.force && !s3LiveOn) return;
+        const bin = Uint8Array.from(atob(msg.wav_b64), c => c.charCodeAt(0));
+        const wavBlob = new Blob([bin], { type: "audio/wav" });
+        performUtterance({ audioBlob: wavBlob, fastLive: !msg.force });
+      }
+    };
+    hwWs.onclose = () => { setTimeout(connectHardwareWS, 3000); };
+  } catch (_) {}
+}
+
+let activePixelAvatar = null; // { cache_key, idle_url, talk_url }
+
+async function generatePixelAvatar(force = false) {
+  if (!activeCard) return;
+  const btn = document.getElementById("genAvatarBtn");
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "⏳ 生成像素头像...";
+  try {
+    const r = await fetch("/api/avatar/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ card: activeCard, force, push_to_cores3: exposeHardwareUi }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Avatar generation failed");
+    const ts = Date.now();
+    activePixelAvatar = {
+      cache_key: d.cache_key,
+      idle_url: `${d.idle_url}?t=${ts}`,
+      talk_url: `${d.talk_url}?t=${ts}`,
+    };
+    document.getElementById("avatarSlot").innerHTML = `<img id="pixelAvatarImg" src="${activePixelAvatar.idle_url}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated" />`;
+    btn.textContent = (exposeHardwareUi && d.pushed_to_cores3) ? "✅ 已推CoreS3 (重生成)" : "✅ 已生成 (点此重生成)";
+    btn.onclick = () => generatePixelAvatar(true);
+  } catch (e) {
+    alert(e.message);
+    btn.textContent = old;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function syncCoreS3Meta() {
+  if (!cores3Connected || !activeCard) return;
+  const m = activeCard.meta || {};
+  const f = getActiveForm();
+  fetch("/api/hardware/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: m.name || m.name_zh || "RP",
+      form: f.name || "READY",
+      status: "READY",
+      avatar_key: activePixelAvatar ? activePixelAvatar.cache_key : "",
+    }),
+  }).catch(() => {});
+}
+
+let lastHwStateSent = "";
+
+function setStatus(label, cls = "") {
+  document.getElementById("stageStatus").textContent = label;
+  const w = document.getElementById("avatarWrap");
+  w.classList.remove("listening", "speaking");
+  if (cls) w.classList.add(cls);
+  if (cores3Connected) {
+    const st = label === "THINKING" ? "thinking" : label === "SPEAKING" ? "speaking" : "idle";
+    if (st !== lastHwStateSent) {
+      lastHwStateSent = st;
+      fetch("/api/hardware/state", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: st }),
+      }).catch(() => {});
+    }
+  }
+}
+
+// Core 2-step streaming pipeline: Rewrite JSON -> Stream TTS Audio
+async function performUtterance({ text = "", audioBlob = null, fastLive = false, emotionIntensity = lastEmotionIntensity }) {
+  if (!activeCard) return;
+  setStatus("THINKING");
+  const fd = new FormData();
+  fd.append("card_json", JSON.stringify(activeCard));
+  fd.append("mode", mode);
+  fd.append("text_input", text);
+  fd.append("lore_id", document.getElementById("loreSelect").value);
+  fd.append("fast_live", String(fastLive));
+  fd.append("state_regime", activeProfile ? activeProfile.state_regime : "coc_horror");
+  fd.append("state_level", document.getElementById("stateLevel").value);
+  fd.append("state_tag", activeStateTag);
+  fd.append("emotion_intensity", String(Number(emotionIntensity || 0).toFixed(3)));
+  fd.append("scenario_context", document.getElementById("sceneContext").value);
+  fd.append("conversation_history", document.getElementById("memoryCheck").checked ? dialogueMemory.slice(-5).join("\n") : "");
+  fd.append("voice_id", document.getElementById("voiceSelect").value || "");
+  fd.append("session_id", rpSessionId);
+  fd.append("ooc_passthrough", String(oocPassthrough));
+  fd.append("denoise_level", document.getElementById("denoiseRange")?.value || "35");
+  if (audioBlob) {
+    const fname = (audioBlob.type || "").includes("wav") ? "cores3.wav" : "mic.webm";
+    fd.append("audio", audioBlob, fname);
+  }
+
+  // Fast true-streaming path for verbatim STS
+  if (mode === "verbatim" && audioBlob) {
+    const sr = await fetch("/api/rp/sts_stream", { method: "POST", body: fd });
+    if (sr.status === 204) {
+      setStatus(liveOn ? "LIVE" : (s3LiveOn ? "CORES3 LIVE" : "IDLE"), (liveOn || s3LiveOn) ? "listening" : "");
+      return;
+    }
+    if (!sr.ok) {
+      const err = await sr.json().catch(() => ({ detail: sr.statusText }));
+      appendMsg({ heard_text: "(Verbatim Voice Mask)", rp_line: "", error: err.detail || "STS stream failed" });
+      setStatus("IDLE");
+      return;
+    }
+    const inputAudioUrl = URL.createObjectURL(audioBlob);
+    const msgEl = appendMsg({
+      mode: "verbatim",
+      heard_text: "(Live Voice Mask)",
+      rp_line: "(Streaming Speech-to-Speech)",
+      detected_emotion: `amp ${Math.round((emotionIntensity || 0) * 100)}%`,
+      fast_path: true,
+      llm_bypassed: true,
+    }, inputAudioUrl);
+    const ttfa = sr.headers.get("X-RP-TTFA-Ms") || "?";
+    const prov = sr.headers.get("X-RP-Provider") || "elevenlabs_sts_stream";
+    const teleStr = `⚡ TTFA ${ttfa}ms · ${prov}`;
+    updateMsgTele(msgEl, teleStr);
+    document.getElementById("teleBox").textContent = teleStr;
+    refreshUsage();
+    enqueueStream(sr.body, (chunks) => {
+      if (chunks && chunks.length) {
+        const outUrl = URL.createObjectURL(new Blob(chunks, { type: "audio/mpeg" }));
+        attachOutputReplay(msgEl, outUrl);
+      }
+    });
+    return;
+  }
+
+  const r = await fetch("/api/rp/rewrite", { method: "POST", body: fd });
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({ detail: r.statusText }));
+    appendMsg({ heard_text: text || "(voice)", rp_line: "", error: err.detail || "Rewrite failed" });
+    setStatus("IDLE");
+    return;
+  }
+  const data = await r.json();
+  if (data.session_memory) renderSessionMemory(data.session_memory);
+  const inputAudioUrl = audioBlob ? URL.createObjectURL(audioBlob) : "";
+  const msgEl = appendMsg(data, inputAudioUrl);
+  if (data.rp_line && !data.direct_audio_b64) {
+    dialogueMemory.push(`${(activeCard.meta || {}).name_zh || "PC"}: ${data.rp_line}`);
+    if (dialogueMemory.length > 8) dialogueMemory = dialogueMemory.slice(-8);
+  }
+
+  // Verbatim STS returns audio directly
+  if (data.direct_audio_b64) {
+    const bin = Uint8Array.from(atob(data.direct_audio_b64), c => c.charCodeAt(0));
+    const blob = new Blob([bin], { type: "audio/mpeg" });
+    const outUrl = URL.createObjectURL(blob);
+    updateMsgTele(msgEl, `${data.rewrite_ms}ms STS · ${data.direct_provider}`);
+    attachOutputReplay(msgEl, outUrl);
+    enqueueAudio(outUrl, true);
+    refreshUsage();
+    return;
+  }
+
+  // Skip TTS when no audible speech / empty rp_line
+  const hasSfx = data.language_mode === "non_human_strict" && (data.sfx_prompt || "").trim();
+  if (!(data.rp_line || "").trim() && !hasSfx) {
+    updateMsgTele(msgEl, "🤫 未检测到有效语音 / 角色保持沉默（跳过发声）");
+    setStatus("IDLE");
+    return;
+  }
+
+  // Step 2: Stream TTS
+  const baseSpeed = parseFloat(document.getElementById("speedRange").value);
+  const effectiveSpeed = Math.max(0.75, Math.min(1.35, +(baseSpeed * (data.speed_mult || 1.0)).toFixed(2)));
+  const ttsBody = {
+    text: data.rp_line,
+    engine: document.getElementById("engineSelect").value,
+    voice_id: document.getElementById("voiceSelect").value,
+    emotion: data.detected_emotion || "calm",
+    acting_direction: data.acting_direction || "",
+    audio_tag: data.audio_tag || "",
+    language_mode: data.language_mode || "human_speech",
+    sfx_prompt: data.sfx_prompt || "",
+    speed: effectiveSpeed,
+    drama: 0.85,
+    reverb: document.getElementById("reverbCheck").checked,
+    use_cache: document.getElementById("cacheCheck").checked && !!data.fast_path,
+    card_gender: (activeCard.meta || {}).gender || "male",
+    ui_lang: uiLang,
+  };
+  const tr = await fetch("/api/tts/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(ttsBody),
+  });
+  if (!tr.ok) {
+    const err = await tr.json().catch(() => ({ detail: tr.statusText }));
+    updateMsgTele(msgEl, `TTS error: ${err.detail || tr.status}`, true);
+    setStatus("IDLE");
+    return;
+  }
+  const prov = tr.headers.get("X-RP-Provider") || "tts";
+  const ttfa = tr.headers.get("X-RP-TTFA-Ms") || "?";
+  const cached = tr.headers.get("X-RP-Cache-Hit") === "true";
+  const teleStr = `⚡ rewrite ${data.rewrite_ms}ms + TTFA ${ttfa}ms · ${prov}${cached ? " · CACHE HIT" : ""}`;
+  updateMsgTele(msgEl, teleStr);
+  document.getElementById("teleBox").textContent = teleStr;
+  refreshUsage();
+
+  // Progressive playback via MediaSource when streaming MP3, fallback to Blob
+  const mime = tr.headers.get("content-type") || "audio/mpeg";
+  if (window.MediaSource && mime.includes("mpeg") && MediaSource.isTypeSupported("audio/mpeg") && !cached) {
+    enqueueStream(tr.body, (chunks) => {
+      if (chunks && chunks.length) {
+        const outUrl = URL.createObjectURL(new Blob(chunks, { type: "audio/mpeg" }));
+        attachOutputReplay(msgEl, outUrl);
+      }
+    });
+  } else {
+    const blob = await tr.blob();
+    const outUrl = URL.createObjectURL(blob);
+    attachOutputReplay(msgEl, outUrl);
+    enqueueAudio(outUrl, true);
+  }
+}
+
+function replayUrl(url) {
+  if (!url) return;
+  const player = document.getElementById("player");
+  player.pause();
+  isPlaying = true;
+  const doneReplay = () => {
+    isPlaying = false;
+    const anyLive = liveOn || s3LiveOn;
+    setStatus(s3LiveOn ? "CORES3 LIVE" : (liveOn ? "LIVE" : "IDLE"), anyLive ? "listening" : "");
+    drainQueue();
+  };
+  player.src = url;
+  player.onended = doneReplay;
+  player.onerror = doneReplay;
+  setStatus("SPEAKING", "speaking");
+  player.play().catch(doneReplay);
+}
+
+function attachOutputReplay(msgEl, outUrl) {
+  const bar = msgEl.querySelector(".msg-replay-bar");
+  if (!bar) return;
+  const btn = document.createElement("button");
+  btn.style.cssText = "padding:2px 7px;font-size:10.5px;color:#fdba74;border-color:rgba(249,115,22,.4)";
+  btn.textContent = "▶ 重播演音";
+  btn.onclick = () => replayUrl(outUrl);
+  bar.appendChild(btn);
+}
+
+function appendMsg(d, inputAudioUrl = "") {
+  const feed = document.getElementById("feed");
+  const el = document.createElement("div");
+  el.className = "msg";
+  const badges = [
+    d.llm_bypassed ? '<span class="badge" style="color:#86efac;border-color:rgba(34,197,94,.4)">⚡ 零LLM直出</span>' : "",
+    d.guard_fallback ? `<span class="badge" style="color:#fca5a5;border-color:rgba(239,68,68,.4)" title="${escapeHtml(d.guard_reason || '')}">🛡️ 校验回退原词 (${escapeHtml(d.guard_reason || '')})</span>` : "",
+    (!d.llm_bypassed && d.fast_path) ? '<span class="badge">FAST PATH</span>' : "",
+  ].filter(Boolean).join(" ");
+  el.innerHTML = `
+    <div class="msg-heard" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+      <span>🎙️ ${escapeHtml(d.heard_text || "")} ${badges}</span>
+      <span class="msg-replay-bar row-tight">
+        ${inputAudioUrl ? `<button style="padding:2px 7px;font-size:10.5px" onclick="replayUrl('${inputAudioUrl}')">▶ 原声</button>` : ""}
+      </span>
+    </div>
+    ${d.rp_line ? `<div class="msg-line">${escapeHtml(d.rp_line)}</div>` : ""}
+    ${d.emote ? `<div class="msg-emote">${escapeHtml(d.emote)}</div>` : ""}
+    ${d.inner_meaning ? `<div class="msg-inner">💭 ${escapeHtml(d.inner_meaning)}</div>` : ""}
+    <div class="msg-tele">${d.error ? `<span class="err-tag">❌ ${escapeHtml(d.error)}</span>` : "⏳ Synthesizing voice..."}</div>
+  `;
+  feed.appendChild(el);
+  feed.scrollTop = feed.scrollHeight;
+  return el;
+}
+
+async function refreshUsage() {
+  try {
+    const u = await fetch("/api/usage").then(r => r.json());
+    document.getElementById("usageBox").innerHTML =
+      `LLM: ${u.llm_calls} 次 (绕过 ${u.llm_bypassed}) · 校验回退: ${u.guard_fallbacks}<br/>` +
+      `ASR: ${u.asr_calls} 次 · TTS: ${u.tts_chars} 字 (缓存 ${u.cache_hits}) · STS: ${u.sts_calls}<br/>` +
+      `估算成本: <b style="color:var(--accent)">~$${Number(u.est_usd || 0).toFixed(4)}</b>`;
+  } catch (_) {}
+}
+
+async function resetUsage() {
+  await fetch("/api/usage/reset", { method: "POST" });
+  refreshUsage();
+}
+
+function updateMsgTele(el, text, isErr = false) {
+  const t = el.querySelector(".msg-tele");
+  if (t) t.innerHTML = `<span class="${isErr ? "err-tag" : "ok-tag"}">${escapeHtml(text)}</span>`;
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+function sendText(forced) {
+  const inp = document.getElementById("textInput");
+  const txt = (forced !== undefined ? forced : inp.value).trim();
+  if (!txt) return;
+  if (forced === undefined) inp.value = "";
+  performUtterance({ text: txt });
+}
+
+// Audio Playback Queue + Output Device Routing (setSinkId) + Mouth Animation
+function enqueueAudio(url, keepUrl = false) { playQueue.push({ type: "url", url, keepUrl }); drainQueue(); }
+function enqueueStream(body, onComplete = null) { playQueue.push({ type: "stream", body, onComplete }); drainQueue(); }
+
+function _pipeStreamToMediaSource(el, readableBody, onChunks) {
+  const ms = new MediaSource();
+  const url = URL.createObjectURL(ms);
+  el.src = url;
+  return new Promise((resolve) => {
+    let resolved = false;
+    let safetyTimer = null;
+    const doneResolve = () => {
+      if (resolved) return;
+      resolved = true;
+      if (safetyTimer) clearTimeout(safetyTimer);
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    el.onended = doneResolve;
+    el.onerror = doneResolve;
+    // Hard watchdog: never let an audio stream deadlock Live mode
+    safetyTimer = setTimeout(doneResolve, 18000);
+
+    ms.addEventListener("sourceopen", async () => {
+      try {
+        const sb = ms.addSourceBuffer("audio/mpeg");
+        const reader = readableBody.getReader();
+        const queue = [];
+        const savedChunks = [];
+        let done = false;
+        let playStarted = false;
+        const pump = () => {
+          if (sb.updating) return;
+          if (queue.length) {
+            sb.appendBuffer(queue.shift());
+          } else if (done) {
+            if (ms.readyState === "open") { try { ms.endOfStream(); } catch (_) {} }
+            // Once stream finishes downloading, ensure playback actually completes or resolves cleanly
+            setTimeout(() => {
+              if (el.paused || el.ended) doneResolve();
+            }, 600);
+          }
+        };
+        sb.addEventListener("updateend", () => {
+          if (!playStarted) {
+            playStarted = true;
+            el.play().catch(doneResolve);
+          }
+          pump();
+        });
+        while (true) {
+          const { value, done: d } = await reader.read();
+          if (d) {
+            done = true;
+            if (!playStarted && !queue.length) { doneResolve(); return; }
+            pump();
+            if (typeof onChunks === "function") onChunks(savedChunks);
+            break;
+          }
+          if (value && value.byteLength) {
+            if (onChunks) savedChunks.push(value.slice());
+            queue.push(value);
+            pump();
+          }
+        }
+      } catch (_) { doneResolve(); }
+    }, { once: true });
+  });
+}
+
+async function drainQueue() {
+  if (isPlaying || !playQueue.length) return;
+  isPlaying = true;
+  const item = playQueue.shift();
+  const player = document.getElementById("player");
+  const monPlayer = document.getElementById("monPlayer");
+  const sinkId = document.getElementById("spkSelect").value;
+  const monId = document.getElementById("monSelect").value;
+  const useDual = !!(monId && sinkId && monId !== sinkId && monId !== "default");
+  if (sinkId && typeof player.setSinkId === "function") {
+    try { await player.setSinkId(sinkId); } catch (_) {}
+  }
+  if (useDual && typeof monPlayer.setSinkId === "function") {
+    try { await monPlayer.setSinkId(monId); } catch (_) {}
+  }
+  setStatus("SPEAKING", "speaking");
+  let animTimer = setInterval(() => animateMouth(0.15 + Math.random() * 0.35), 75);
+  let finished = false;
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearInterval(animTimer);
+    animateMouth(0);
+    const anyLive = liveOn || s3LiveOn;
+    setStatus(s3LiveOn ? "CORES3 LIVE" : (liveOn ? "LIVE" : "IDLE"), anyLive ? "listening" : "");
+    isPlaying = false;
+    drainQueue();
+  };
+
+  try {
+    if (item.type === "url") {
+      await new Promise((res) => {
+        const tm = setTimeout(res, 18000);
+        const done = () => { clearTimeout(tm); if (!item.keepUrl) URL.revokeObjectURL(item.url); res(); };
+        player.src = item.url;
+        player.onended = done;
+        player.onerror = done;
+        if (useDual) {
+          monPlayer.src = item.url;
+          monPlayer.play().catch(() => {});
+        }
+        player.play().catch(done);
+      });
+    } else if (useDual && typeof item.body.tee === "function") {
+      const [b1, b2] = item.body.tee();
+      _pipeStreamToMediaSource(monPlayer, b2, null);
+      await _pipeStreamToMediaSource(player, b1, item.onComplete);
+    } else {
+      await _pipeStreamToMediaSource(player, item.body, item.onComplete);
+    }
+  } finally {
+    finish();
+  }
+}
+
+function onDenoiseSlide() {
+  const lvl = parseInt(document.getElementById("denoiseRange")?.value || "35", 10);
+  const tag = lvl === 0 ? "关闭 (全保气声)" : lvl <= 55 ? "保气声 (仅滤低频)" : "强降噪 (嘈杂环境)";
+  const el = document.getElementById("denoiseVal");
+  if (el) el.textContent = `${lvl}% · ${tag}`;
+}
+
+// Push-To-Talk (Standard Mic)
+async function getMicStream() {
+  const deviceId = document.getElementById("micSelect").value;
+  const dn = parseInt(document.getElementById("denoiseRange")?.value || "35", 10);
+  const browserNs = dn >= 60; // <=55 keeps WebRTC NS off so breaths/whispers are preserved
+  const opts = { echoCancellation: true, noiseSuppression: browserNs, autoGainControl: browserNs };
+  if (deviceId && deviceId !== "__cores3__") opts.deviceId = { exact: deviceId };
+  return navigator.mediaDevices.getUserMedia({ audio: opts });
+}
+
+let pttWanted = false;
+
+async function startPTT() {
+  if (isRecording) return;
+  if (liveOn || s3LiveOn) await toggleLive();
+  if (document.getElementById("micSelect").value === "__cores3__") {
+    isRecording = true;
+    const btn = document.getElementById("pttBtn");
+    btn.classList.add("recording"); btn.textContent = "📟 S3 录音中 (松开发送)";
+    setStatus("CORES3 REC", "listening");
+    fetch("/api/hardware/ptt/start", { method: "POST" }).catch(() => {});
+    return;
+  }
+  pttWanted = true;
+  try {
+    activeStream = await getMicStream();
+    if (!pttWanted) { activeStream.getTracks().forEach(t => t.stop()); return; }
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(activeStream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      activeStream.getTracks().forEach(t => t.stop());
+      if (blob.size > 800) performUtterance({ audioBlob: blob });
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    const btn = document.getElementById("pttBtn");
+    btn.classList.add("recording");
+    btn.textContent = I18N[uiLang].ptt_rec;
+    setStatus("REC", "listening");
+  } catch (e) {
+    pttWanted = false;
+    alert("Microphone permission error: " + e.message);
+  }
+}
+
+function stopPTT() {
+  pttWanted = false;
+  if (!isRecording) return;
+  isRecording = false;
+  const btn = document.getElementById("pttBtn");
+  btn.classList.remove("recording");
+  btn.textContent = I18N[uiLang].ptt_idle;
+  if (document.getElementById("micSelect").value === "__cores3__") {
+    setStatus("THINKING", "thinking");
+    fetch("/api/hardware/ptt/stop", { method: "POST" }).catch(() => {});
+    return;
+  }
+  if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+}
+
+// Spacebar PTT & 1-4 Hardware Key hotkeys (when not typing in an input)
+window.addEventListener("keydown", e => {
+  if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.code === "Space" && !e.repeat) {
+    e.preventDefault(); startPTT();
+  } else if (["1","2","3","4"].includes(e.key)) { triggerHwKey(parseInt(e.key, 10)); }
+  else if (e.key === "0") { activeStateTag = "none"; toggleStateTag("none"); }
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "Space" && isRecording) { e.preventDefault(); stopPTT(); }
+});
+
+let s3LiveOn = false;
+
+async function onMicSelectChange(val) {
+  const isS3 = val === "__cores3__";
+  const liveBtn = document.getElementById("liveBtn");
+  const pttBtn = document.getElementById("pttBtn");
+  if (isS3) {
+    if (liveOn) await toggleLive();
+    if (isRecording) stopPTT();
+    // 默认进入 S3「按一句说一句」模式，不自动开启实时同传；需要实时同传时点右侧按钮开启
+    s3LiveOn = false;
+    fetch("/api/hardware/vad/0", { method: "POST" }).catch(() => {});
+    if (liveBtn) { liveBtn.disabled = false; liveBtn.className = ""; liveBtn.textContent = I18N[uiLang].live_off; }
+    if (pttBtn) pttBtn.disabled = false;
+    setStatus("IDLE");
+  } else {
+    if (s3LiveOn) {
+      s3LiveOn = false;
+      fetch("/api/hardware/vad/0", { method: "POST" }).catch(() => {});
+    }
+    if (liveBtn) { liveBtn.disabled = false; if (!liveOn) { liveBtn.className = ""; liveBtn.textContent = I18N[uiLang].live_off; } }
+    if (pttBtn) pttBtn.disabled = false;
+    if (!liveOn) setStatus("IDLE");
+  }
+}
+
+// Live Simultaneous Auto-VAD Mode (works identically for Mac Mic and CoreS3 Mic)
+async function toggleLive() {
+  const btn = document.getElementById("liveBtn");
+  if (document.getElementById("micSelect").value === "__cores3__") {
+    s3LiveOn = !s3LiveOn;
+    fetch(`/api/hardware/vad/${s3LiveOn ? 1 : 0}`, { method: "POST" }).catch(() => {});
+    btn.className = s3LiveOn ? "live-on" : "";
+    btn.textContent = s3LiveOn ? I18N[uiLang].live_on : I18N[uiLang].live_off;
+    setStatus(s3LiveOn ? "CORES3 LIVE" : "IDLE", s3LiveOn ? "listening" : "");
+    if (!s3LiveOn) animateMouth(0);
+    return;
+  }
+  if (liveOn) {
+    liveOn = false;
+    cancelAnimationFrame(liveRaf);
+    if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+    if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+    if (liveCtx) liveCtx.close();
+    btn.className = ""; btn.textContent = I18N[uiLang].live_off;
+    setStatus("IDLE"); animateMouth(0);
+    return;
+  }
+  try {
+    activeStream = await getMicStream();
+    liveOn = true;
+    btn.className = "live-on"; btn.textContent = I18N[uiLang].live_on;
+    setStatus("LIVE", "listening");
+    liveCtx = new AudioContext({ latencyHint: "interactive" });
+    const src = liveCtx.createMediaStreamSource(activeStream);
+    const analyser = liveCtx.createAnalyser();
+    analyser.fftSize = 512;
+    src.connect(analyser);
+
+    // Zero-latency (<20ms) local headphone sidetone monitor
+    const monGain = liveCtx.createGain();
+    const monEnabled = document.getElementById("localMonCheck") && document.getElementById("localMonCheck").checked;
+    monGain.gain.value = monEnabled ? 0.35 : 0.0;
+    const warmFilter = liveCtx.createBiquadFilter();
+    warmFilter.type = "lowshelf";
+    warmFilter.frequency.value = 260;
+    warmFilter.gain.value = 3.0;
+    src.connect(warmFilter);
+    warmFilter.connect(monGain);
+    monGain.connect(liveCtx.destination);
+    const monId = document.getElementById("monSelect").value;
+    if (monId && typeof liveCtx.setSinkId === "function") {
+      try { await liveCtx.setSinkId(monId); } catch (_) {}
+    }
+
+    const buf = new Float32Array(analyser.fftSize);
+    liveSpeechStarted = false; liveSilenceStart = 0;
+    let peakRms = 0, rmsSum = 0, rmsCount = 0, voicedFrames = 0, speechStartTs = 0, discardChunk = false;
+
+    const startChunk = () => {
+      audioChunks = [];
+      peakRms = 0; rmsSum = 0; rmsCount = 0; voicedFrames = 0;
+      speechStartTs = performance.now();
+      discardChunk = false;
+      mediaRecorder = new MediaRecorder(activeStream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        if (discardChunk || voicedFrames < 4) return;
+        const avgRms = rmsCount ? (rmsSum / rmsCount) : 0;
+        const intensity = Math.max(0, Math.min(1, (peakRms * 5.0 + (peakRms - avgRms) * 6.0)));
+        lastEmotionIntensity = intensity;
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        if (liveOn && blob.size > 3800) performUtterance({ audioBlob: blob, fastLive: true, emotionIntensity: intensity });
+      };
+      mediaRecorder.start(100);
+    };
+
+    const tick = () => {
+      if (!liveOn) return;
+      if (document.getElementById("localMonCheck")) {
+        monGain.gain.value = (!isPlaying && document.getElementById("localMonCheck").checked) ? 0.35 : 0.0;
+      }
+      if (isPlaying) {
+        if (liveSpeechStarted) {
+          liveSpeechStarted = false; liveSilenceStart = 0; discardChunk = true;
+          if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+        }
+        animateMouth(0);
+        liveRaf = requestAnimationFrame(tick);
+        return;
+      }
+      if (!isPlaying) {
+        analyser.getFloatTimeDomainData(buf);
+        let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length);
+        animateMouth(rms * 2.5);
+        const now = performance.now();
+        const dn = parseInt(document.getElementById("denoiseRange")?.value || "35", 10);
+        const rmsGate = 0.018 + (dn / 100) * 0.024;
+        if (rms > rmsGate) {
+          if (!liveSpeechStarted) { liveSpeechStarted = true; startChunk(); }
+          voicedFrames += 1;
+          if (rms > peakRms) peakRms = rms;
+          rmsSum += rms; rmsCount += 1;
+          liveSilenceStart = 0;
+        } else if (liveSpeechStarted) {
+          if (!liveSilenceStart) liveSilenceStart = now;
+          else if (now - liveSilenceStart > 380) {
+            liveSpeechStarted = false; liveSilenceStart = 0;
+            if (now - speechStartTs < 300) discardChunk = true;
+            if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+          }
+        }
+      }
+      liveRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) {
+    alert("Live mic error: " + e.message);
+  }
+}
+
+function openCreateCardModal() { document.getElementById("createCardModal").classList.add("open"); }
+
+function handleSheetDrop(e) {
+  e.preventDefault();
+  const dz = document.getElementById("sheetDropZone");
+  if (dz) dz.style.borderColor = "var(--border)";
+  const f = e.dataTransfer?.files?.[0];
+  if (f) uploadSheetFile({ target: { files: [f], value: "" } });
+}
+
+async function uploadSheetFile(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const btn = document.getElementById("uploadSheetBtn");
+  const statusEl = document.getElementById("sheetUploadStatus");
+  if (statusEl) { statusEl.textContent = `⏳ 正在解析 ${f.name}...`; statusEl.style.color = "var(--accent)"; }
+  try {
+    const fd = new FormData();
+    fd.append("file", f);
+    fd.append("ui_lang", uiLang);
+    const r = await fetch("/api/cards/parse_sheet_file", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Upload parse failed");
+    await fetch("/api/cards/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d.card) })
+      .then(x => x.json()).then(x => { userCards = x.user_cards || userCards; });
+    if (statusEl) statusEl.textContent = "";
+    closeModal("createCardModal");
+    selectCard(d.card);
+  } catch (err) {
+    if (statusEl) { statusEl.textContent = `❌ ${err.message}`; statusEl.style.color = "var(--red)"; }
+    alert(err.message);
+  }
+  finally { try { e.target.value = ""; } catch (_) {} }
+}
+
+async function parseSheet() {
+  const raw = document.getElementById("sheetPaste").value.trim();
+  if (!raw) return alert(uiLang === "zh" ? "请先粘贴车卡文本或人物设定" : "Paste character sheet text first");
+  const btn = document.getElementById("parseSheetBtn");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/cards/parse_sheet", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ raw_text: raw, ui_lang: uiLang }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Parse failed");
+    await fetch("/api/cards/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d.card) })
+      .then(x => x.json()).then(x => { userCards = x.user_cards || userCards; });
+    document.getElementById("sheetPaste").value = "";
+    closeModal("createCardModal");
+    selectCard(d.card);
+  } catch (e) { alert(e.message); }
+  finally { btn.disabled = false; }
+}
+
+// Character Card Actions
+async function rollCard() {
+  const btn = document.getElementById("rollBtn");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/cards/roll", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idea: document.getElementById("rollIdea").value,
+        ideal_voice: document.getElementById("rollVoice").value,
+        ui_lang: uiLang,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Roll failed");
+    await fetch("/api/cards/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d.card) })
+      .then(x => x.json()).then(x => { userCards = x.user_cards || userCards; });
+    closeModal("createCardModal");
+    selectCard(d.card);
+  } catch (e) { alert(e.message); }
+  finally { btn.disabled = false; }
+}
+
+async function deleteUserCard(id) {
+  const res = await fetch(`/api/cards/${encodeURIComponent(id)}`, { method: "DELETE" }).then(r => r.json());
+  userCards = res.user_cards || [];
+  renderPresets();
+}
+
+function exportActiveCard() {
+  if (!activeCard) return;
+  const blob = new Blob([JSON.stringify(activeCard, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${activeCard.card_id || "character"}.json`;
+  a.click();
+}
+
+async function importCardJson(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  try {
+    const card = JSON.parse(await f.text());
+    const res = await fetch("/api/cards/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(card) }).then(r => r.json());
+    userCards = res.user_cards || userCards;
+    selectCard(res.card);
+  } catch (err) { alert("Invalid JSON: " + err.message); }
+}
+
+function openEditCardModal() {
+  if (!activeCard) return;
+  const m = activeCard.meta || {};
+  document.getElementById("ecName").value = m.name_zh || m.name || "";
+  document.getElementById("ecTitle").value = m.title || "";
+  document.getElementById("ecPers").value = (m.personality || []).join(", ");
+  document.getElementById("ecCatch").value = (m.catchphrases || []).join(", ");
+  document.getElementById("ecBg").value = m.background || "";
+  document.getElementById("ecStats").value = m.sheet_stats || "";
+  document.getElementById("editCardModal").classList.add("open");
+}
+
+async function saveEditedCard() {
+  const m = activeCard.meta || {};
+  m.name_zh = document.getElementById("ecName").value.trim() || m.name_zh;
+  m.name = m.name_zh;
+  m.title = document.getElementById("ecTitle").value.trim();
+  m.personality = document.getElementById("ecPers").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  m.catchphrases = document.getElementById("ecCatch").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  m.background = document.getElementById("ecBg").value.trim();
+  m.sheet_stats = document.getElementById("ecStats").value.trim();
+  if (activeCard.card_id.startsWith("preset_")) activeCard.card_id = "custom_" + Date.now();
+  const res = await fetch("/api/cards/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(activeCard) }).then(r => r.json());
+  userCards = res.user_cards || userCards;
+  closeModal("editCardModal");
+  selectCard(res.card);
+}
+
+// Voice Designer
+let vdRec = null, vdChunks = [], vdRecOn = false;
+
+function openVoiceDesignModal() {
+  const m = activeCard?.meta || {};
+  const vp = activeCard?.voice_profile || {};
+  document.getElementById("vdGender").value = (m.gender === "male") ? "male" : "female";
+  document.getElementById("vdName").value = (m.name_zh || m.name || "Custom") + " 定制音色";
+  document.getElementById("vdDesc").value = vp.ideal_voice_cn || vp.voice_description || "";
+  document.getElementById("vdPreviews").innerHTML = "";
+  document.getElementById("voiceDesignModal").classList.add("open");
+}
+
+async function _uploadSampleBlob(blob, filename = "sample.webm") {
+  const fd = new FormData();
+  fd.append("session_id", "default");
+  fd.append("audio", blob, filename);
+  const r = await fetch("/api/voices/upload_sample", { method: "POST", body: fd });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail || "上传样本失败");
+  document.getElementById("vdSampleStatus").textContent = `✅ 已就绪 (${(d.bytes / 1024).toFixed(1)}KB)`;
+  document.getElementById("vdSampleStatus").style.color = "var(--green)";
+}
+
+async function toggleRecordUserVoice() {
+  const btn = document.getElementById("vdRecBtn");
+  if (vdRecOn && vdRec) {
+    vdRecOn = false;
+    vdRec.stop();
+    btn.textContent = "🎤 录制我的声纹 (5~15秒)";
+    return;
+  }
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    vdChunks = [];
+    vdRec = new MediaRecorder(s);
+    vdRec.ondataavailable = e => { if (e.data.size > 0) vdChunks.push(e.data); };
+    vdRec.onstop = async () => {
+      s.getTracks().forEach(t => t.stop());
+      try {
+        await _uploadSampleBlob(new Blob(vdChunks, { type: vdRec.mimeType || "audio/webm" }), "my_voice.webm");
+      } catch (e) { alert(e.message); }
+    };
+    vdRec.start();
+    vdRecOn = true;
+    btn.textContent = "⏹️ 停止录制并上传样本";
+  } catch (e) { alert("麦克风权限失败: " + e.message); }
+}
+
+async function uploadUserVoiceSample(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  try { await _uploadSampleBlob(f, f.name); } catch (err) { alert(err.message); }
+  finally { try { e.target.value = ""; } catch (_) {} }
+}
+
+async function cloneVoiceFromFile(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const name = document.getElementById("vdName").value.trim() || f.name.replace(/\.[^.]+$/, "");
+  const desc = document.getElementById("vdDesc").value.trim();
+  const box = document.getElementById("vdPreviews");
+  box.innerHTML = `<span style="font-size:12px;color:var(--accent)">⏳ 正在根据上传音频克隆声线...</span>`;
+  try {
+    const fd = new FormData();
+    fd.append("voice_name", name);
+    fd.append("description", desc);
+    fd.append("file", f);
+    const r = await fetch("/api/voices/clone_upload", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "克隆失败");
+    await _applyCustomVoiceId(d.voice_id, name);
+    closeModal("voiceDesignModal");
+  } catch (err) {
+    box.innerHTML = "";
+    alert(err.message);
+  } finally { try { e.target.value = ""; } catch (_) {} }
+}
+
+async function _applyCustomVoiceId(vid, name) {
+  if (!vid) return;
+  const sel = document.getElementById("voiceSelect");
+  if (![...sel.options].some(o => o.value === vid)) {
+    const opt = document.createElement("option");
+    opt.value = vid; opt.textContent = `🎛️ ${name} (自捏音色)`;
+    sel.prepend(opt);
+  }
+  sel.value = vid;
+  if (activeCard) {
+    activeCard.voice_profile = activeCard.voice_profile || {};
+    activeCard.voice_profile.custom_voice_id = vid;
+    if (vid.startsWith("mm:")) {
+      activeCard.voice_profile.minimax_voice_id = vid;
+    } else {
+      activeCard.voice_profile.elevenlabs_voice_id = vid;
+    }
+    if (!activeCard.card_id || activeCard.card_id.startsWith("preset_")) {
+      activeCard.card_id = "custom_" + Date.now();
+    }
+    try {
+      const res = await fetch("/api/cards/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(activeCard),
+      }).then(r => r.json());
+      if (res.user_cards) {
+        userCards = res.user_cards;
+        renderPresets();
+      }
+    } catch (_) {}
+  }
+}
+
+async function generateVoiceDesignPreviews() {
+  const desc = document.getElementById("vdDesc").value.trim();
+  if (!desc) return alert("请先输入音色提示词");
+  const modeVal = document.getElementById("vdMode").value;
+  const btn = document.getElementById("vdGenBtn");
+  const box = document.getElementById("vdPreviews");
+  btn.disabled = true; btn.textContent = "⏳ 正在生成声音样本...";
+  box.innerHTML = "";
+  try {
+    const r = await fetch("/api/voices/design", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        voice_description: desc,
+        sample_text: document.getElementById("vdSample").value.trim(),
+        gender: document.getElementById("vdGender").value,
+        use_user_sample: modeVal === "morph",
+        prompt_strength: parseInt(document.getElementById("vdStrength").value, 10) / 100.0,
+        pitch_semitones: parseFloat(document.getElementById("vdPitch")?.value || "0"),
+        session_id: "default",
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "生成声音样本失败");
+    (d.previews || []).forEach((p, idx) => {
+      const src = `data:${p.media_type || "audio/mpeg"};base64,${p.audio_base_64}`;
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--panel-2);border:1px solid var(--border);border-radius:6px";
+      row.innerHTML = `
+        <span style="font-size:11px;color:var(--muted)">样本 ${idx + 1}</span>
+        <audio controls src="${src}" style="height:28px;flex:1"></audio>
+        <button class="primary" style="padding:3px 8px;font-size:11px" onclick="saveDesignedVoice('${p.generated_voice_id}', this)">选用此样本</button>
+      `;
+      box.appendChild(row);
+    });
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "✨ 生成声音样本来选";
+  }
+}
+
+async function saveDesignedVoice(genId, btnEl) {
+  const name = document.getElementById("vdName").value.trim() || "定制声线";
+  const desc = document.getElementById("vdDesc").value.trim();
+  btnEl.disabled = true; btnEl.textContent = "绑定中...";
+  try {
+    const r = await fetch("/api/voices/save_designed", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        voice_name: name,
+        voice_description: desc,
+        generated_voice_id: genId,
+        gender: document.getElementById("vdGender").value,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "保存声线失败");
+    await _applyCustomVoiceId(d.voice_id, name);
+    closeModal("voiceDesignModal");
+  } catch (e) {
+    alert(e.message);
+    btnEl.disabled = false; btnEl.textContent = "选用此样本";
+  }
+}
+
+// Local <20ms Web Audio DSP Voice Filter (Singing / Non-Human / Radio) + Soundboard Mixer
+let dspOn = false, dspCtx = null, dspStream = null, dspNodes = null, dspRaf = 0;
+
+function _makeImpulse(ctx, dur = 1.6, decay = 2.6) {
+  const len = Math.floor(ctx.sampleRate * dur);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return buf;
+}
+
+function _makeDistortionCurve(amount = 35) {
+  const n = 2048, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+  }
+  return curve;
+}
+
+function applyDspPreset() {
+  if (!dspNodes || !dspCtx) return;
+  const p = document.getElementById("dspPresetSelect")?.value || "clean";
+  const { hp, lp, shelfLow, shelfHigh, shaper, wetGain, dryGain, ringGain, ringOsc } = dspNodes;
+  hp.frequency.value = 85; lp.frequency.value = 16000;
+  shelfLow.gain.value = 2; shelfHigh.gain.value = 0;
+  shaper.curve = null;
+  dryGain.gain.value = 1.0; wetGain.gain.value = 0.0;
+  ringGain.gain.value = 0.0; ringOsc.frequency.value = 45;
+
+  if (p === "sing_reverb") {
+    hp.frequency.value = 70; shelfHigh.gain.value = 3;
+    dryGain.gain.value = 0.85; wetGain.gain.value = 0.42;
+  } else if (p === "deep") {
+    hp.frequency.value = 60; lp.frequency.value = 6500;
+    shelfLow.gain.value = 11; shelfHigh.gain.value = -4;
+    dryGain.gain.value = 1.05; wetGain.gain.value = 0.12;
+  } else if (p === "bright") {
+    hp.frequency.value = 120; shelfLow.gain.value = -3; shelfHigh.gain.value = 8;
+  } else if (p === "radio") {
+    hp.frequency.value = 340; lp.frequency.value = 3200;
+    shaper.curve = _makeDistortionCurve(28);
+    dryGain.gain.value = 0.9;
+  } else if (p === "demon") {
+    hp.frequency.value = 60; lp.frequency.value = 4500;
+    shelfLow.gain.value = 12; shaper.curve = _makeDistortionCurve(55);
+    ringOsc.frequency.value = 42; ringGain.gain.value = 0.38;
+    dryGain.gain.value = 0.75; wetGain.gain.value = 0.48;
+  }
+}
+
+async function toggleLocalDsp() {
+  const btn = document.getElementById("dspToggleBtn");
+  if (dspOn) {
+    dspOn = false;
+    cancelAnimationFrame(dspRaf);
+    try { dspNodes?.ringOsc?.stop(); } catch (_) {}
+    if (dspStream) dspStream.getTracks().forEach(t => t.stop());
+    if (dspCtx) dspCtx.close().catch(() => {});
+    dspStream = null; dspCtx = null; dspNodes = null;
+    if (btn) { btn.className = ""; btn.textContent = "▶ 开启直通"; }
+    setStatus("IDLE"); animateMouth(0);
+    return;
+  }
+  if (liveOn) await toggleLive();
+  try {
+    dspStream = await getMicStream();
+    dspCtx = new AudioContext({ latencyHint: "interactive" });
+    const sinkId = document.getElementById("spkSelect").value;
+    if (sinkId && typeof dspCtx.setSinkId === "function") {
+      try { await dspCtx.setSinkId(sinkId); } catch (_) {}
+    }
+    const src = dspCtx.createMediaStreamSource(dspStream);
+    const analyser = dspCtx.createAnalyser(); analyser.fftSize = 512;
+    const hp = dspCtx.createBiquadFilter(); hp.type = "highpass";
+    const lp = dspCtx.createBiquadFilter(); lp.type = "lowpass";
+    const shelfLow = dspCtx.createBiquadFilter(); shelfLow.type = "lowshelf"; shelfLow.frequency.value = 240;
+    const shelfHigh = dspCtx.createBiquadFilter(); shelfHigh.type = "highshelf"; shelfHigh.frequency.value = 3500;
+    const shaper = dspCtx.createWaveShaper();
+    const gateGain = dspCtx.createGain(); gateGain.gain.value = 1.0;
+    const dryGain = dspCtx.createGain();
+    const wetGain = dspCtx.createGain();
+    const conv = dspCtx.createConvolver(); conv.buffer = _makeImpulse(dspCtx, 1.5, 2.5);
+    const ringOsc = dspCtx.createOscillator(); ringOsc.type = "sine"; ringOsc.frequency.value = 42;
+    const ringGain = dspCtx.createGain(); ringGain.gain.value = 0.0;
+    ringOsc.connect(ringGain);
+    ringGain.connect(gateGain.gain);
+    ringOsc.start();
+
+    src.connect(analyser);
+    src.connect(hp); hp.connect(lp); lp.connect(shelfLow); shelfLow.connect(shelfHigh);
+    shelfHigh.connect(shaper); shaper.connect(gateGain);
+    gateGain.connect(dryGain); dryGain.connect(dspCtx.destination);
+    gateGain.connect(conv); conv.connect(wetGain); wetGain.connect(dspCtx.destination);
+
+    dspNodes = { hp, lp, shelfLow, shelfHigh, shaper, gateGain, dryGain, wetGain, ringGain, ringOsc };
+    applyDspPreset();
+    dspOn = true;
+    if (btn) { btn.className = "live-on"; btn.textContent = "🔴 滤镜直通中 (停)"; }
+    setStatus("DSP LIVE", "listening");
+
+    const buf = new Float32Array(analyser.fftSize);
+    const loop = () => {
+      if (!dspOn) return;
+      analyser.getFloatTimeDomainData(buf);
+      let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      const rms = Math.sqrt(s / buf.length);
+      animateMouth(rms * 2.5);
+      const dn = parseInt(document.getElementById("denoiseRange")?.value || "35", 10);
+      const gate = dn === 0 ? 0.0 : (0.008 + (dn / 100) * 0.025);
+      const target = rms >= gate ? 1.0 : 0.04;
+      gateGain.gain.setTargetAtTime(target, dspCtx.currentTime, 0.025);
+      dspRaf = requestAnimationFrame(loop);
+    };
+    dspRaf = requestAnimationFrame(loop);
+  } catch (e) {
+    alert("本地滤镜启动失败: " + e.message);
+  }
+}
+
+async function playSoundboard(kind) {
+  try {
+    const ctx = dspCtx || new AudioContext();
+    const shouldClose = !dspCtx;
+    if (shouldClose) {
+      const sinkId = document.getElementById("spkSelect").value;
+      if (sinkId && typeof ctx.setSinkId === "function") {
+        try { await ctx.setSinkId(sinkId); } catch (_) {}
+      }
+    }
+    const now = ctx.currentTime;
+    const master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+    let dur = 1.0;
+
+    if (kind === "dice") {
+      dur = 0.85;
+      [0, 0.08, 0.17, 0.28, 0.42, 0.58].forEach((t, idx) => {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(520 + (idx % 3) * 180, now + t);
+        o.frequency.exponentialRampToValueAtTime(140, now + t + 0.05);
+        g.gain.setValueAtTime(0.45 / (1 + idx * 0.2), now + t);
+        g.gain.exponentialRampToValueAtTime(0.001, now + t + 0.06);
+        o.connect(g); g.connect(master); o.start(now + t); o.stop(now + t + 0.07);
+      });
+    } else if (kind === "hit") {
+      dur = 0.65;
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(170, now);
+      o.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+      g.gain.setValueAtTime(0.95, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.36);
+    } else if (kind === "door") {
+      dur = 1.1;
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(210, now);
+      o.frequency.linearRampToValueAtTime(390, now + 0.45);
+      o.frequency.linearRampToValueAtTime(175, now + 0.95);
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 650; bp.Q.value = 4;
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.28, now + 0.2);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      o.connect(bp); bp.connect(g); g.connect(master); o.start(now); o.stop(now + 1.02);
+    } else if (kind === "thunder") {
+      dur = 2.0;
+      const len = Math.floor(ctx.sampleRate * 1.9);
+      const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = nb.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.55));
+      const ns = ctx.createBufferSource(); ns.buffer = nb;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(420, now);
+      lp.frequency.exponentialRampToValueAtTime(85, now + 1.6);
+      ns.connect(lp); lp.connect(master); ns.start(now);
+    } else if (kind === "phone") {
+      dur = 1.4;
+      [0, 0.55].forEach(t => {
+        [440, 480].forEach(freq => {
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.25, now + t); g.gain.setValueAtTime(0.001, now + t + 0.38);
+          o.connect(g); g.connect(master); o.start(now + t); o.stop(now + t + 0.4);
+        });
+      });
+    }
+    if (shouldClose) setTimeout(() => ctx.close().catch(() => {}), Math.ceil((dur + 0.3) * 1000));
+  } catch (_) {}
+}
+
+// Ephemeral Session Memory (RAM-only, cleared on reset or tab close)
+let rpSessionId = sessionStorage.getItem("rp_session_id");
+if (!rpSessionId) {
+  rpSessionId = "sess_" + Math.random().toString(36).slice(2, 10);
+  sessionStorage.setItem("rp_session_id", rpSessionId);
+}
+let oocPassthrough = false;
+
+function toggleOocPassthrough() {
+  oocPassthrough = !oocPassthrough;
+  const b = document.getElementById("oocBtn");
+  if (b) b.classList.toggle("active", oocPassthrough);
+}
+
+function renderSessionMemory(mem) {
+  if (!mem) return;
+  const vEl = document.getElementById("memVitals");
+  const cEl = document.getElementById("memConds");
+  const sEl = document.getElementById("memSummary");
+  if (vEl && mem.hp && mem.san) {
+    vEl.textContent = `❤️ HP ${mem.hp.current}/${mem.hp.max} · 🧠 SAN ${mem.san.current}/${mem.san.max}`;
+  }
+  if (cEl) {
+    cEl.textContent = (mem.conditions && mem.conditions.length) ? `[${mem.conditions.join("·")}]` : "";
+  }
+  if (sEl) {
+    sEl.textContent = mem.summary ? `记忆：${mem.summary}` : `本局记忆：${mem.turn_count || 0} 句（纯内存）`;
+    sEl.title = mem.summary || "";
+  }
+}
+
+async function refreshSessionMemory() {
+  try {
+    const r = await fetch(`/api/session/memory?session_id=${encodeURIComponent(rpSessionId)}`).then(x => x.json());
+    if (r.memory) renderSessionMemory(r.memory);
+  } catch (_) {}
+}
+
+async function pushSessionEvent(ev) {
+  try {
+    const r = await fetch("/api/session/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: rpSessionId, card: activeCard, ...ev }),
+    }).then(x => x.json());
+    if (r.memory) renderSessionMemory(r.memory);
+  } catch (_) {}
+}
+
+async function submitKpNote() {
+  const inp = document.getElementById("kpNoteInput");
+  const note = (inp?.value || "").trim();
+  if (!note) return;
+  inp.value = "";
+  await pushSessionEvent({ kp_note: note });
+}
+
+async function resetSessionMemory() {
+  dialogueMemory = [];
+  oocPassthrough = false;
+  const b = document.getElementById("oocBtn");
+  if (b) b.classList.remove("active");
+  try {
+    const r = await fetch("/api/session/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: rpSessionId, card: activeCard }),
+    }).then(x => x.json());
+    if (r.memory) renderSessionMemory(r.memory);
+  } catch (_) {}
+}
+
+// Settings & Feedback
+function openKeysModal() { document.getElementById("keysModal").classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+async function saveKeys() {
+  const payload = {};
+  const g = document.getElementById("inGemini").value.trim(); if (g) payload.gemini_api_key = g;
+  const m = document.getElementById("inMinimax").value.trim(); if (m) payload.minimax_api_key = m;
+  const d = document.getElementById("inDeepseek").value.trim(); if (d) payload.deepseek_api_key = d;
+  const e = document.getElementById("inEleven").value.trim(); if (e) payload.elevenlabs_api_key = e;
+  const st = await fetch("/api/config/keys", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  }).then(r => r.json());
+  updateStatusUI(st);
+  const vo = await fetch("/api/voices").then(r => r.json());
+  voices = vo.voices || [];
+  renderVoices();
+  syncVoiceToCard();
+  closeModal("keysModal");
+}
+
+function openFeedback() {
+  alert(uiLang === "zh"
+    ? "感谢体验 14 天公开预览版！\n\n你可以：\n1. 在 GitHub Discussions 分享你导出的角色卡 JSON\n2. 告诉我们延迟、声线或未来带屏实体麦克风的想法"
+    : "Thanks for testing the 14-day preview!\n\nShare your exported Character Card JSON or feedback in GitHub Discussions.");
+}
+
+init();
+</script>
+</body>
+</html>

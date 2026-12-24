@@ -1,0 +1,363 @@
+[
+  {
+    "card_id": "preset_jungle_mystic",
+    "meta": {
+      "name": "Zul'ka",
+      "name_zh": "祖尔卡",
+      "title": "Jungle Mystic / 丛林巫医",
+      "race": "Tribal Mystic / 丛林部族",
+      "class_name": "Spirit Speaker / 灵语者",
+      "gender": "male",
+      "genre": "fantasy",
+      "avatar_key": "mystic",
+      "accent_color": "#10b981",
+      "personality": ["狡黠幽默", "敬畏祖灵", "说话带韵律感", "witty", "spiritual"],
+      "at_a_glance": ["腰间挂着发光骨笛", "眼角涂着翠绿仪式纹", "总带着似笑非笑的笃定"],
+      "catchphrases": ["老兄", "放轻松", "别急着送命"],
+      "background": "常年游走于雾林与酒馆之间的部族灵语者，嘴上爱开玩笑，关键时刻总靠古老仪式和草药救场。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:male-qn-badao",
+      "gemini_voice": "Fenrir",
+      "elevenlabs_voice_id": "N2lVS1w4EtoT3dr4eOWO",
+      "ideal_voice_cn": "略带沙哑与胸腔共鸣的豪迈男声，语调有江湖气和节奏感",
+      "voice_description": "Raspy, rhythmic, warm yet mischievous tribal mystic male voice with gravelly chuckle"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "灵语人形 / Mystic",
+        "language_mode": "human_speech",
+        "rule_note": "地道奇幻口语，禁用现代词，带部族韵律感"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_wild_shifter",
+    "meta": {
+      "name": "Lyra",
+      "name_zh": "莱拉",
+      "title": "Wild Shifter / 森林变形者",
+      "race": "Sylvan Kin / 古林之裔",
+      "class_name": "Shapeshifter / 变形德鲁伊",
+      "gender": "female",
+      "genre": "fantasy",
+      "avatar_key": "shifter",
+      "accent_color": "#a78bfa",
+      "personality": ["清冷优雅", "护短", "变身后野性十足", "graceful", "fierce"],
+      "at_a_glance": ["发梢缠着发光藤蔓", "瞳孔在暗处泛着琥珀光", "走路几乎没有脚步声"],
+      "catchphrases": ["收起你的鲁莽", "别多事"],
+      "background": "守护边境古林的变形者。人形时冷静克制，一旦化为黑豹形态便彻底遵循野兽本能——绝不开口说人话。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:female-yujie",
+      "gemini_voice": "Kore",
+      "elevenlabs_voice_id": "EXAVITQu4vr4xnSDxMaL",
+      "ideal_voice_cn": "清冷优雅的御姐女声，沉稳有威严",
+      "voice_description": "Calm, poised, resonant female voice with quiet woodland authority"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "古林人形 / Humanoid",
+        "language_mode": "human_speech",
+        "rule_note": "优雅克制的自然守护者口吻"
+      },
+      {
+        "form_id": "panther",
+        "name": "黑豹形态 (禁人话) / Panther",
+        "language_mode": "non_human_strict",
+        "creature_type": "feline",
+        "avatar_key": "panther",
+        "rule_note": "严格禁止说人话！仅输出猫科低吼/哈气/呼噜拟声 + /e 动作 + 心声字幕"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_spark_tinker",
+    "meta": {
+      "name": "Fizzle",
+      "name_zh": "吱吱·铜栓",
+      "title": "Blast Tinker / 爆破工匠",
+      "race": "Gearfolk / 机巧小人",
+      "class_name": "Alchemist Engineer / 爆破工程师",
+      "gender": "male",
+      "genre": "steampunk",
+      "avatar_key": "tinker",
+      "accent_color": "#f59e0b",
+      "personality": ["机灵实用主义", "语速飞快", "痴迷会冒烟的发明", "clever", "chaotic-good"],
+      "at_a_glance": ["护目镜上全是黑烟印", "背包里叮当作响", "说话时总在搓手算账"],
+      "catchphrases": ["效率第一", "这玩意儿应该不会炸"],
+      "background": "港口最抢手的爆破与机械修理工，脑子转得极快，讲划算买卖也讲义气，解决不了的问题就多加一倍火药。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:Chinese (Mandarin)_Unrestrained_Young_Man",
+      "gemini_voice": "Puck",
+      "elevenlabs_voice_id": "IKne3meq5aSn9XLyUdCD",
+      "ideal_voice_cn": "机灵跳脱、语速快、带一点狡黠笑意的男声",
+      "voice_description": "Fast-talking, sharp, mischievous tinker voice with energetic smirk"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "工匠模式 / Tinker",
+        "language_mode": "human_speech",
+        "rule_note": "机灵实用、爱提发明与划算买卖，不脸谱化"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_bog_gobbler",
+    "meta": {
+      "name": "Gloop",
+      "name_zh": "咕噜·潮汐",
+      "title": "Bog Gobbler / 沼泽怪语者",
+      "race": "Tidefin / 潮汐两栖族",
+      "class_name": "Swamp Scout / 沼泽斥候",
+      "gender": "neutral",
+      "genre": "creature",
+      "avatar_key": "gobbler",
+      "accent_color": "#06b6d4",
+      "personality": ["情绪极度外放", "爱喊口号", "忽而惊恐忽而嚣张", "excitable"],
+      "at_a_glance": ["圆鼓鼓的腮帮子", "背着一根绑着贝壳的木矛", "说话自带水泡弹舌音"],
+      "catchphrases": ["Mrgl!", "Glrgl-rgl!", "Blub-raah!"],
+      "background": "生活在浅滩与芦苇荡里的两栖小战士，平时只说高音弹舌的潮汐怪语；戴上单片眼镜后偶尔能勉强蹦出几句绅士腔。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:male-qn-jingying",
+      "gemini_voice": "Puck",
+      "elevenlabs_voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+      "ideal_voice_cn": "高音跳脱、带强烈情绪起伏的怪趣角色声",
+      "voice_description": "High-pitched, frantic, bubbly amphibious creature voice full of comedic energy"
+    },
+    "active_form_id": "creature",
+    "forms": [
+      {
+        "form_id": "creature",
+        "name": "纯怪语 / Creature Tongue",
+        "language_mode": "creature_tongue",
+        "creature_type": "amphibian",
+        "rule_note": "实时转译为高音弹舌怪语音节 + 意译字幕"
+      },
+      {
+        "form_id": "gentleman",
+        "name": "单片眼镜绅士 / Gentleman",
+        "language_mode": "human_speech",
+        "rule_note": "礼貌优雅但偶尔漏出一声水泡弹舌的绅士腔"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_star_vanguard",
+    "meta": {
+      "name": "Korrak",
+      "name_zh": "科拉克",
+      "title": "Star Vanguard / 星际荣誉战士",
+      "race": "Ironcrest / 铁脊星族",
+      "class_name": "Fleet Duelist / 舰队决斗者",
+      "gender": "male",
+      "genre": "scifi",
+      "avatar_key": "vanguard",
+      "accent_color": "#ef4444",
+      "personality": ["极度崇尚荣誉", "直来直去", "热血豪迈", "fierce", "honorable"],
+      "at_a_glance": ["肩甲刻满战痕", "低沉喉音震得桌面发麻", "把每一场小遭遇都当成史诗决战"],
+      "catchphrases": ["以荣耀起誓", "Kha'vor!", "Q'thal!"],
+      "background": "来自深空前线的重甲战士，视懦弱为耻辱。可一键切换为纯外星喉音战语或星际通用语。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:audiobook_male_2",
+      "gemini_voice": "Fenrir",
+      "elevenlabs_voice_id": "VR6AewLTigWG4xSOukaG",
+      "ideal_voice_cn": "极其低沉厚重、充满爆发力的硬汉战将男低音",
+      "voice_description": "Deep, booming, guttural sci-fi warrior baritone with sharp consonant bite"
+    },
+    "active_form_id": "common",
+    "forms": [
+      {
+        "form_id": "common",
+        "name": "荣誉战语 / War-Speech",
+        "language_mode": "human_speech",
+        "rule_note": "热血硬核、偶尔夹杂铁脊星族战吼词"
+      },
+      {
+        "form_id": "alien_tongue",
+        "name": "纯外星喉语 / Guttural Tongue",
+        "language_mode": "alien_guttural",
+        "rule_note": "转译为充满喉音爆破(K/Q/Gh/Th)的原创星际战语 + 意译字幕"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_cyber_snark",
+    "meta": {
+      "name": "Vex",
+      "name_zh": "维克斯",
+      "title": "Neon Wiretap / 毒舌义体黑客",
+      "race": "Augmented Human / 义体改造人",
+      "class_name": "Netrunner / 网络潜行者",
+      "gender": "female",
+      "genre": "cyberpunk",
+      "avatar_key": "cyber",
+      "accent_color": "#38bdf8",
+      "personality": ["冷面毒舌", "松弛反讽", "黑话连篇但极度靠谱", "dry-wit", "sarcastic"],
+      "at_a_glance": ["虹膜闪着微弱蓝光", "耳麦歪戴在一侧", "永远在嫌弃队友操作太糙"],
+      "catchphrases": ["信号稳着呢", "这防火墙纸糊的"],
+      "background": "霓虹下城区的老牌信息掮客兼黑客，嘴上毫不留情地吐槽队友，手里总能准时把后门撬开。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:female-shaonv",
+      "gemini_voice": "Aoede",
+      "elevenlabs_voice_id": "21m00Tcm4TlvDq8ikWAM",
+      "ideal_voice_cn": "利落微冷、带漫不经心吐槽感的现代酷女声",
+      "voice_description": "Crisp, cool, dry-witted cyberpunk female voice with effortless sarcasm"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "义体频道 / Netlink",
+        "language_mode": "human_speech",
+        "rule_note": "赛博朋克街头感、干脆利落的冷吐槽，允许科技与黑客术语"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_arkham_detective",
+    "meta": {
+      "name": "Marcus Cole",
+      "name_zh": "陈默 / 马库斯",
+      "title": "Cold Case Investigator / 1920s 私家侦探",
+      "race": "Human / 人类",
+      "class_name": "Investigator / 调查员 (CoC)",
+      "gender": "male",
+      "genre": "modern_mystery",
+      "avatar_key": "cyber",
+      "accent_color": "#eab308",
+      "personality": ["冷静多疑", "克制理智", "直觉敏锐但背负秘密", "skeptical", "observant"],
+      "at_a_glance": ["风衣领口总立着", "指尖夹着熄灭的烟", "眼神习惯性扫视退路"],
+      "catchphrases": ["事情没这么简单", "别碰那东西", "小声点"],
+      "background": "见惯了失踪案与古怪卷宗的私家侦探，习惯用冷静和反问掩饰内心的动摇与秘密。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:lengdan_xiongzhang",
+      "gemini_voice": "Charon",
+      "elevenlabs_voice_id": "N2lVS1w4EtoT3dr4eOWO",
+      "ideal_voice_cn": "冷峻克制、略带烟嗓质感的成熟男声，适合悬疑调查与情感对峙",
+      "voice_description": "Low, guarded, gravelly noir investigator male voice, restrained yet tense"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "调查员常态 / Investigator",
+        "language_mode": "human_speech",
+        "rule_note": "现代/民国/1920s 悬疑口吻，克制、精准、注重细节与压迫感"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_tavern_veteran",
+    "meta": {
+      "name": "Garrick",
+      "name_zh": "加里克",
+      "title": "Scarred Mercenary / 伤痕雇佣兵",
+      "race": "Human / 人类",
+      "class_name": "Fighter / 战士 (DnD / GTA RP)",
+      "gender": "male",
+      "genre": "fantasy",
+      "avatar_key": "warrior",
+      "accent_color": "#f97316",
+      "personality": ["硬汉护短", "直来直去", "生死关头绝不退缩", "gruff", "loyal"],
+      "at_a_glance": ["左眉骨有一道旧疤", "嗓门像砂纸磨过", "永远挡在队友身前"],
+      "catchphrases": ["退后，交给我", "这点伤死不了", "盯紧身后"],
+      "background": "从无数次地下城与街头火拼里爬出来的老兵，平时话不多，关键时刻嗓门能震碎酒杯。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:audiobook_male_2",
+      "gemini_voice": "Fenrir",
+      "elevenlabs_voice_id": "VR6AewLTigWG4xSOukaG",
+      "ideal_voice_cn": "低沉厚重、饱经风霜的粗犷男声，适合战士、硬汉或黑帮老大",
+      "voice_description": "Deep, weathered, gravelly veteran warrior voice with commanding chest resonance"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "老兵常态 / Veteran",
+        "language_mode": "human_speech",
+        "rule_note": "干脆硬朗、重情重义的实战派口吻"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_occult_doctor",
+    "meta": {
+      "name": "Evelyn",
+      "name_zh": "苏晚 / 艾芙琳",
+      "title": "Forensic Psychiatrist / 神秘学法医 (CoC)",
+      "race": "Human / 人类",
+      "class_name": "Doctor / 医生",
+      "gender": "female",
+      "genre": "modern_mystery",
+      "avatar_key": "shifter",
+      "accent_color": "#a78bfa",
+      "personality": ["理性克制", "外冷内热", "隐瞒过往", "composed", "guarded"],
+      "at_a_glance": ["白大褂袖口总扣得一丝不苟", "随身带着旧怀表", "面对异常反而异常冷静"],
+      "catchphrases": ["别乱动现场", "这不合逻辑", "冷静点"],
+      "background": "表面上是严谨冷静的法医与心理医生，实则背负着家族失踪案的秘密。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:female-yujie",
+      "gemini_voice": "Kore",
+      "elevenlabs_voice_id": "EXAVITQu4vr4xnSDxMaL",
+      "ideal_voice_cn": "清冷理智的御姐女声，克制中带一丝脆弱感",
+      "voice_description": "Calm, poised, restrained female doctor voice with subtle tension"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "医生常态 / Doctor",
+        "language_mode": "human_speech",
+        "rule_note": "现代/悬疑理智口吻，克制精准"
+      }
+    ]
+  },
+  {
+    "card_id": "preset_street_cop",
+    "meta": {
+      "name": "Jax",
+      "name_zh": "杰克斯",
+      "title": "Night Shift Officer / 夜班巡警 (GTA RP)",
+      "race": "Human / 人类",
+      "class_name": "Patrol / 巡警",
+      "gender": "male",
+      "genre": "urban_rp",
+      "avatar_key": "vanguard",
+      "accent_color": "#38bdf8",
+      "personality": ["嘴硬心软", "爱吐槽", "街头老油条", "streetwise", "blunt"],
+      "at_a_glance": ["肩膀别着对讲机", "总在喝廉价黑咖啡", "对街头套路门儿清"],
+      "catchphrases": ["靠边停车", "别跟我耍花招", "收到"],
+      "background": "在夜班街区巡逻十年的老警察，什么离谱事都见过，说话直接带点街头痞气。"
+    },
+    "voice_profile": {
+      "minimax_voice_id": "mm:male-qn-jingying",
+      "gemini_voice": "Puck",
+      "elevenlabs_voice_id": "IKne3meq5aSn9XLyUdCD",
+      "ideal_voice_cn": "干练利落带点街头吐槽感的男声",
+      "voice_description": "Crisp, streetwise patrol officer male voice, blunt and alert"
+    },
+    "active_form_id": "humanoid",
+    "forms": [
+      {
+        "form_id": "humanoid",
+        "name": "执勤频道 / On Duty",
+        "language_mode": "human_speech",
+        "rule_note": "现代都市口语，干脆利落，适合对讲机与街头对戏"
+      }
+    ]
+  }
+]

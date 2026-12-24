@@ -1,0 +1,102 @@
+[
+  {
+    "profile_id": "profile_coc_kp",
+    "name_zh": "CoC 恐怖跑团 (KP / 调查员)",
+    "name_en": "CoC Horror (KP / Investigator)",
+    "default_card_id": "preset_arkham_detective",
+    "preset_ids": ["preset_arkham_detective", "preset_occult_doctor", "preset_tavern_veteran"],
+    "default_mode": "acted_verbatim",
+    "state_regime": "coc_horror",
+    "knob_label_zh": "SAN / 压迫度",
+    "knob_label_en": "SAN / Dread",
+    "default_level": 20,
+    "reverb": false,
+    "memory_enabled": true,
+    "keys": [
+      { "slot": 1, "label_zh": "旁白/稳态", "label_en": "Steady/Narrate", "tag": "none", "level": 0 },
+      { "slot": 2, "label_zh": "潜行低语", "label_en": "Whisper", "tag": "whisper", "level": 45 },
+      { "slot": 3, "label_zh": "SAN动摇", "label_en": "Shaken", "tag": "weak", "level": 70 },
+      { "slot": 4, "label_zh": "理智崩溃", "label_en": "Breakdown", "tag": "burst", "level": 95 }
+    ]
+  },
+  {
+    "profile_id": "profile_coc_secret",
+    "name_zh": "CoC 秘密团 / 情感本 (PL)",
+    "name_en": "CoC Secret / Drama (PL)",
+    "default_card_id": "preset_occult_doctor",
+    "preset_ids": ["preset_occult_doctor", "preset_arkham_detective", "preset_cyber_snark", "preset_wild_shifter"],
+    "default_mode": "dialect",
+    "state_regime": "coc_secret",
+    "knob_label_zh": "情感破防度",
+    "knob_label_en": "Emotional Break",
+    "default_level": 35,
+    "reverb": false,
+    "memory_enabled": true,
+    "keys": [
+      { "slot": 1, "label_zh": "强装镇定", "label_en": "Conceal", "tag": "conceal", "level": 35 },
+      { "slot": 2, "label_zh": "私聊低语", "label_en": "Whisper", "tag": "whisper", "level": 30 },
+      { "slot": 3, "label_zh": "隐忍哽咽", "label_en": "Choked", "tag": "weak", "level": 75 },
+      { "slot": 4, "label_zh": "情绪爆发", "label_en": "Outburst", "tag": "burst", "level": 95 }
+    ]
+  },
+  {
+    "profile_id": "profile_dnd_adventure",
+    "name_zh": "DnD / 奇幻冒险 (DM & 玩家)",
+    "name_en": "D&D / Fantasy (DM & PL)",
+    "default_card_id": "preset_tavern_veteran",
+    "preset_ids": ["preset_tavern_veteran", "preset_jungle_mystic", "preset_wild_shifter", "preset_spark_tinker"],
+    "default_mode": "dialect",
+    "state_regime": "dnd_combat",
+    "knob_label_zh": "HP 危急 / 疲惫",
+    "knob_label_en": "HP / Exhaustion",
+    "default_level": 15,
+    "reverb": false,
+    "memory_enabled": true,
+    "keys": [
+      { "slot": 1, "label_zh": "常态演音", "label_en": "Normal RP", "tag": "none", "level": 15 },
+      { "slot": 2, "label_zh": "潜行侦查", "label_en": "Stealth", "tag": "whisper", "level": 30 },
+      { "slot": 3, "label_zh": "残血喘息", "label_en": "Low HP", "tag": "weak", "level": 85 },
+      { "slot": 4, "label_zh": "狂暴战吼", "label_en": "Rage", "tag": "burst", "level": 90 }
+    ]
+  },
+  {
+    "profile_id": "profile_gta_rp",
+    "name_zh": "GTA RP (FiveM / 都市沙盒)",
+    "name_en": "GTA RP (FiveM)",
+    "default_card_id": "preset_street_cop",
+    "preset_ids": ["preset_street_cop", "preset_tavern_veteran", "preset_cyber_snark", "preset_arkham_detective"],
+    "default_mode": "verbatim",
+    "state_regime": "dnd_combat",
+    "knob_label_zh": "伤势 / 压迫感",
+    "knob_label_en": "Injury / Tension",
+    "default_level": 10,
+    "reverb": false,
+    "memory_enabled": true,
+    "keys": [
+      { "slot": 1, "label_zh": "快通道STS", "label_en": "Fast Mask", "mode": "verbatim", "tag": "none", "level": 10 },
+      { "slot": 2, "label_zh": "原词注戏", "label_en": "Acted Line", "mode": "acted_verbatim", "tag": "none", "level": 30 },
+      { "slot": 3, "label_zh": "中枪喘息", "label_en": "Injured", "tag": "weak", "level": 85 },
+      { "slot": 4, "label_zh": "街头威慑", "label_en": "Intimidate", "tag": "burst", "level": 75 }
+    ]
+  },
+  {
+    "profile_id": "profile_vrchat_social",
+    "name_zh": "VRChat / 虚拟社交 / 主播",
+    "name_en": "VRChat / Streamer",
+    "default_card_id": "preset_cyber_snark",
+    "preset_ids": ["preset_cyber_snark", "preset_wild_shifter", "preset_bog_gobbler", "preset_star_vanguard"],
+    "default_mode": "verbatim",
+    "state_regime": "cyber_vtm",
+    "knob_label_zh": "戏剧张力",
+    "knob_label_en": "Drama Level",
+    "default_level": 25,
+    "reverb": false,
+    "memory_enabled": true,
+    "keys": [
+      { "slot": 1, "label_zh": "快通道面具", "label_en": "Fast Mask", "mode": "verbatim", "tag": "none", "level": 20 },
+      { "slot": 2, "label_zh": "防OOC演音", "label_en": "In-Character", "mode": "dialect", "tag": "none", "level": 40 },
+      { "slot": 3, "label_zh": "贴耳低语", "label_en": "ASMR Whisper", "tag": "whisper", "level": 30 },
+      { "slot": 4, "label_zh": "夸张整活", "label_en": "Hype Burst", "tag": "burst", "level": 90 }
+    ]
+  }
+]

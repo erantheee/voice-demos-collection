@@ -1,0 +1,52 @@
+[
+  {
+    "id": "q_mystic_greeting",
+    "card_ids": ["preset_jungle_mystic"],
+    "triggers": ["你好", "打个招呼", "hello", "hi", "greetings"],
+    "line_zh": "嘿，兄弟！祖灵保佑你今天没踩进沼泽里。",
+    "line_en": "Hey dere, friend! Hope de spirits kept ya out of de mud today.",
+    "audio_tag": "[laughs]",
+    "emotion": "happy",
+    "emote": "/e 敲了敲腰间的骨笛，露出一个狡黠的微笑。"
+  },
+  {
+    "id": "q_mystic_heal",
+    "card_ids": ["preset_jungle_mystic"],
+    "triggers": ["加血", "快救我", "要死了", "heal me", "need healing"],
+    "line_zh": "祖灵在上！后边的草药师，快给我来口救命药，骨头快散架啦！",
+    "line_en": "Spirits above! Healer, patch me up before my bones rattle apart!",
+    "audio_tag": "[shouts]",
+    "emotion": "fearful",
+    "emote": "/e 狼狈地向后一滚，朝同伴挥舞着发光的骨笛。"
+  },
+  {
+    "id": "q_tinker_money",
+    "card_ids": ["preset_spark_tinker"],
+    "triggers": ["加钱", "时间就是金钱", "多少钱", "time is money", "pay up"],
+    "line_zh": "效率就是金币，朋友！只要预算到位，这门炮今天就能点着！",
+    "line_en": "Efficiency is coin, pal! Fund the parts and this cannon fires tonight!",
+    "audio_tag": "[laughs]",
+    "emotion": "happy",
+    "emote": "/e 推了推沾满黑烟的护目镜，手指飞快地打着算盘。"
+  },
+  {
+    "id": "q_vanguard_charge",
+    "card_ids": ["preset_star_vanguard"],
+    "triggers": ["冲啊", "进攻", "为了荣耀", "charge", "for glory", "attack"],
+    "line_zh": "以荣耀起誓！前方的懦夫，迎接铁脊战刃的裁决吧！",
+    "line_en": "By honor sworn! Cowards ahead, face the judgment of Ironcrest steel!",
+    "audio_tag": "[shouts]",
+    "emotion": "angry",
+    "emote": "/e 重重敲击胸甲，战吼声震得周围尘土飞扬。"
+  },
+  {
+    "id": "q_gobbler_hi",
+    "card_ids": ["preset_bog_gobbler"],
+    "triggers": ["你好", "冲啊", "hello", "charge"],
+    "line_zh": "Mrgl-rgl! Glub-blub-raaaah!!",
+    "line_en": "Mrgl-rgl! Glub-blub-raaaah!!",
+    "audio_tag": "[shouts]",
+    "emotion": "happy",
+    "emote": "/e 鼓起圆滚滚的腮帮子，高举贝壳木矛发出响亮的潮汐怪叫！"
+  }
+]

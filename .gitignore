@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Firmware build artifacts
+**/firmware/**/build/
+**/firmware/**/managed_components/
+**/firmware/**/sdkconfig.old
+
+# Large model weights & datasets
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.zip
+*.wav
+*.mp3
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+*.log

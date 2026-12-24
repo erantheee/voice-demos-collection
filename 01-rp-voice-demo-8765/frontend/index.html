@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>艾泽拉斯声魂工坊 — AI RP Voice Demo</title>
+<style>
+  :root {
+    --bg: #0c0e14;
+    --panel: #141824;
+    --panel2: #1b2132;
+    --border: #2a334d;
+    --gold: #e5b85b;
+    --gold-dim: #9c7a35;
+    --accent: #5eead4;
+    --danger: #f87171;
+    --purple: #c084fc;
+    --text: #e6e9f2;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  /* Sleek dark custom scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0d111a; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb { background: #2d3852; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  input[type=range] { min-width: 0; accent-color: var(--gold); cursor: pointer; }
+  input[type=file]::file-selector-button {
+    padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); cursor: pointer; font-size: 11px; margin-right: 8px;
+  }
+  input[type=file]::file-selector-button:hover { border-color: var(--gold-dim); }
+
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top, #171d2e 0%, var(--bg) 60%);
+    color: var(--text); display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    background: rgba(12,14,20,0.92); backdrop-filter: blur(10px); z-index: 20;
+  }
+  .brand { font-size: 16px; font-weight: 700; color: var(--gold); letter-spacing: .4px; white-space: nowrap; }
+  .tier-inline { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+  .tier-inline .btn { padding: 5px 10px; font-size: 12px; border-radius: 999px; }
+  .status-bar { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; font-size: 11.5px; }
+  .pill { padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--border); white-space: nowrap; line-height: 1.3; }
+  .pill.ok { border-color: #22c55e66; color: #86efac; }
+  .pill.warn { border-color: #f59e0b88; color: #fcd34d; cursor: pointer; }
+
+  .container {
+    flex: 1; min-height: 0; width: 100%; max-width: 1440px; margin: 0 auto;
+    padding: 12px 16px 14px; display: flex; flex-direction: column;
+  }
+  .btn {
+    padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); cursor: pointer; font-size: 12px; transition: .15s;
+    white-space: nowrap; line-height: 1.25;
+  }
+  .btn:hover { border-color: var(--gold-dim); }
+  .btn.active { background: #2c2313; border-color: var(--gold); color: var(--gold); font-weight: 600; }
+  .btn.primary { background: linear-gradient(135deg, #d9a441, #a8741f); border: none; color: #120d05; font-weight: 700; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.teal { background: #0f2e2d; border-color: var(--accent); color: var(--accent); }
+  .btn.danger { background: #3b1518; border-color: var(--danger); color: #fecaca; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .grid {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: minmax(410px, 460px) minmax(0, 1fr);
+    gap: 14px; align-items: stretch;
+  }
+  .col-pane { display: flex; flex-direction: column; min-height: 0; }
+  @media (max-width: 1020px) {
+    html, body { height: auto; overflow: auto; }
+    .grid { grid-template-columns: 1fr; }
+    .tier-inline { display: none; }
+  }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px;
+    flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .card-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 3px; }
+  .step-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .step-tab {
+    padding: 7px 6px; border-radius: 9px; border: 1px solid var(--border);
+    background: #0f131f; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600;
+    text-align: center; transition: .15s; white-space: nowrap;
+  }
+  .step-tab:hover { border-color: var(--gold-dim); color: var(--text); }
+  .step-tab.active { background: #261e10; border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(229,184,91,0.14); }
+  .step-pane { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .step-pane.active { display: flex; }
+  .step-footer {
+    margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border);
+    display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .card h2 {
+    margin: 0 0 8px; font-size: 14px; color: var(--gold); flex-shrink: 0;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .presets .btn { padding: 5px 9px; font-size: 12px; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .row > * { min-width: 0; }
+  input[type=text], input[type=password], textarea, select {
+    width: 100%; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0d1018; color: var(--text); font-size: 12.5px; font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  .slider-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+    padding: 8px 10px; background: #0f131f; border: 1px solid var(--border); border-radius: 9px;
+  }
+  .slider-cell { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); min-width: 0; }
+  .slider-cell-head { display: flex; justify-content: space-between; align-items: center; }
+  .io-group { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+
+  .trp3-box {
+    background: #10141f; border: 1px solid #352b18; border-radius: 10px; padding: 12px 14px; margin-top: 10px;
+  }
+  .trp3-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .trp3-name { font-size: 17px; font-weight: 700; color: var(--gold); }
+  .trp3-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: #1e2638; color: #cbd5e1; border: 1px solid #2d3852; }
+  .tag.glance { background: #231d12; border-color: #5c4620; color: #f3d285; }
+  .trp3-section { font-size: 12px; color: #cbd5e1; margin-top: 6px; line-height: 1.5; }
+  .trp3-section b { color: var(--gold); }
+
+  .voice-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .voice-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+    max-height: 215px; overflow-y: auto; margin: 8px 0; padding-right: 4px;
+  }
+  .voice-tile {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: #0f131f; cursor: pointer; transition: .15s; text-align: left; min-width: 0;
+  }
+  .voice-tile > div { min-width: 0; flex: 1; }
+  .voice-tile:hover { border-color: var(--gold-dim); background: #161c2d; }
+  .voice-tile.active { border-color: var(--gold); background: #261e10; box-shadow: 0 0 12px rgba(229,184,91,0.18); }
+  .voice-tile.playing { border-color: var(--accent); }
+  .voice-tile-title { font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .voice-tile-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .voice-tile-icon { font-size: 13px; color: var(--gold); flex-shrink: 0; }
+  .preview-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px; background: #0f131e; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px;
+  }
+  .preview-item audio { height: 32px; flex: 1; min-width: 0; }
+
+  /* Stage */
+  .form-bar {
+    display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; padding: 9px 10px;
+    background: #0f131e; border-radius: 10px; border: 1px solid var(--border); align-items: center;
+  }
+  .mode-badge {
+    font-size: 10.5px; padding: 2px 6px; border-radius: 4px; margin-left: 4px;
+    background: #2e1065; color: #e9d5ff;
+  }
+  .mode-badge.strict { background: #450a0a; color: #fca5a5; }
+
+  .ptt-zone {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 11px 12px; background: #0f131f; border: 1px solid var(--border); border-radius: 11px; margin-bottom: 10px; flex-shrink: 0;
+  }
+  .ptt-btn {
+    padding: 0 18px; height: 40px; border-radius: 999px; border: 2px solid var(--gold);
+    background: radial-gradient(circle, #382a12 0%, #1b150a 100%);
+    color: var(--gold); font-size: 13px; font-weight: 700; cursor: pointer; user-select: none;
+    transition: .15s; box-shadow: 0 0 14px rgba(229,184,91,0.15); white-space: nowrap;
+  }
+  .ptt-btn.recording {
+    border-color: var(--danger); background: #450a0a; color: #fecaca;
+    transform: scale(1.03); box-shadow: 0 0 24px rgba(248,113,113,0.45);
+  }
+  .quick-phrases { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  .quick-phrases .btn { padding: 4px 8px; font-size: 11.5px; }
+
+  .feed { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 3px; }
+  .feed:empty::after {
+    content: "🎭 点击上方「开启实时同传」开口说话，或点快捷台词 / 输入文字开始飙戏";
+    display: block; text-align: center; padding: 18px 12px; color: #64748b; font-size: 12px;
+    border: 1px dashed #25304a; border-radius: 10px; background: rgba(15, 20, 32, 0.45);
+  }
+  .msg {
+    background: #101522; border: 1px solid var(--border); border-left: 3px solid var(--gold);
+    border-radius: 10px; padding: 14px;
+  }
+  .msg.non-human { border-left-color: var(--purple); }
+  .msg-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .msg-line { font-size: 17px; font-weight: 700; color: #fff; margin: 6px 0; line-height: 1.45; }
+  .msg-emote { font-size: 13px; color: #f59e0b; font-style: italic; margin: 4px 0; }
+  .msg-inner { font-size: 12px; color: var(--accent); margin-top: 4px; }
+  .msg-tip { font-size: 11px; color: #93c5fd; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #23304d; }
+  .msg audio { width: 100%; height: 34px; margin-top: 8px; }
+
+  .key-modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 50;
+    align-items: center; justify-content: center;
+  }
+  .key-modal.show { display: flex; }
+  .key-modal-inner { background: var(--panel); border: 1px solid var(--gold-dim); border-radius: 12px; padding: 20px; width: 420px; }
+
+  /* Avatar + CoreS3 Hardware Stage (compact single-screen friendly) */
+  .hw-stage {
+    display: flex; gap: 12px; align-items: center; padding: 9px 11px; flex-shrink: 0;
+    background: linear-gradient(135deg, #0f1626 0%, #111827 100%);
+    border: 1px solid var(--border); border-radius: 11px; margin-bottom: 8px;
+  }
+  .avatar-box {
+    position: relative; width: 132px; height: 99px; flex-shrink: 0;
+    border-radius: 11px; overflow: hidden; background: #0a0e17;
+    border: 2px solid #263245; transition: border-color .12s, box-shadow .12s, transform .08s;
+  }
+  .avatar-box.user-talking {
+    border-color: #22c55e; box-shadow: 0 0 20px rgba(34,197,94,0.45);
+  }
+  .avatar-box.avatar-talking {
+    border-color: #c084fc; box-shadow: 0 0 22px rgba(192,132,252,0.5);
+  }
+  .avatar-box.thinking {
+    border-color: #f59e0b; box-shadow: 0 0 18px rgba(245,158,11,0.4);
+  }
+  .avatar-box.mouth-bounce { transform: translateY(-2px) scale(1.015); }
+  .avatar-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar-placeholder {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 12px; text-align: center; padding: 10px;
+  }
+  .hw-info { flex: 1; min-width: 0; }
+  .hw-meter-track {
+    width: 100%; height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 8px 0;
+  }
+  .hw-meter-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #38bdf8);
+    transition: width .06s linear;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚔️ 艾泽拉斯声魂工坊</div>
+  <div class="tier-inline">
+    <button class="btn" data-tier="veteran" onclick="setTier('veteran')" title="自己演，只改音色">🛡️ 重度 RP</button>
+    <button class="btn active" data-tier="shy" onclick="setTier('shy')" title="懂背景但不好意思，AI 推敲语气与音色">🎭 腼腆入戏</button>
+    <button class="btn" data-tier="newbie" onclick="setTier('newbie')" title="不懂世界观，AI 全程帮你飙戏">🌱 萌新代演</button>
+  </div>
+  <div class="status-bar">
+    <div id="pillCoreS3" class="pill warn">📟 CoreS3...</div>
+    <div id="pillGemini" class="pill">Gemini...</div>
+    <div id="pillEL" class="pill warn" onclick="openKeyModal()">EL Key</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid">
+    <!-- Left: 3-Step Tabbed Wizard (Zero Page Scroll!) -->
+    <div class="col-pane">
+      <div class="card">
+        <div class="step-tabs">
+          <button id="stepTab1" class="step-tab active" onclick="setWizardStep(1)">① 捏角色卡</button>
+          <button id="stepTab2" class="step-tab" onclick="setWizardStep(2)">② 音色口癖</button>
+          <button id="stepTab3" class="step-tab" onclick="setWizardStep(3)">③ 确认声线</button>
+        </div>
+
+        <!-- STEP 1 PANE -->
+        <div id="stepPane1" class="step-pane active">
+          <h2>
+            <span>Step 1 · 捏角色小卡</span>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button id="tabRollBtn" class="btn active" style="padding:4px 10px; font-size:12px;" onclick="setCardMode('roll')">🎲 AI Roll</button>
+              <button id="tabWriteBtn" class="btn" style="padding:4px 10px; font-size:12px;" onclick="setCardMode('write')">✍️ 自己写卡</button>
+            </div>
+          </h2>
+          <div class="card-scroll">
+
+        <!-- Mode A: AI Roll -->
+        <div id="rollPanel">
+          <div class="row">
+            <input id="ideaInput" type="text" style="flex:1; min-width:0;" placeholder="留空随机 Roll，或写一句方向：如「怕黑的牛头人」" onkeydown="if(event.key==='Enter') rollCard()" />
+            <button id="genCardBtn" class="btn primary" style="white-space:nowrap; flex-shrink:0;" onclick="rollCard()">🎲 Roll 一个</button>
+          </div>
+          <!-- Optional Ideal Voice Description Panel -->
+          <div style="background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="toggleIdealVoiceBox()">
+              <span style="font-size:12px; color:var(--accent); font-weight:600;">🎙️ 理想声音描述（选填 · 不填则随角色自动配）</span>
+              <span id="idealVoiceToggleHint" style="font-size:11px; color:var(--muted);">展开 ▾</span>
+            </div>
+            <div id="idealVoiceBody" style="display:none; margin-top:8px;">
+              <input id="idealVoiceInput" type="text" placeholder="描述你想要的声音：如「低沉沙哑的沧桑国王、带着压抑怒火、不要轻飘飘」" style="margin-bottom:6px;" />
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('低沉沙哑')">低沉沙哑</button>
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('厚重沧桑')">厚重沧桑</button>
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('冷峻压抑')">冷峻压抑</button>
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('霸道咆哮')">霸道咆哮</button>
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('阴险嘴贫')">阴险嘴贫</button>
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('清冷御姐')">清冷御姐</button>
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('灵动少女')">灵动少女</button>
+                <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" onclick="appendVoiceTag('神经质癫狂')">神经质癫狂</button>
+              </div>
+            </div>
+          </div>
+          <div id="savedCardsWrap" style="display:none; margin-bottom:10px;">
+            <div style="font-size:11px; color:var(--gold); margin-bottom:5px; font-weight:600;">⭐ 我保存的小卡（刷新/重启永久保留）：</div>
+            <div class="presets" id="savedCardButtons"></div>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">或点经典示范快速加载：</div>
+          <div class="presets" id="presetButtons"></div>
+          <div id="trp3Display" class="trp3-box"></div>
+        </div>
+
+        <!-- Mode B: Write My Own TRP3 Card -->
+        <div id="writePanel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--muted);">按魔兽 RP 服 TRP3 填你自己的角色（想偷懒可填几项后点「AI 补全」）</span>
+            <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="clearWriteForm()">清空重填</button>
+          </div>
+          <div class="row">
+            <input id="wName" type="text" placeholder="角色名（如：莫格尔·湿鳍）" />
+            <input id="wTitle" type="text" placeholder="头衔（如：河岸尖叫斥候）" />
+          </div>
+          <div class="row">
+            <input id="wRace" type="text" placeholder="种族（如：暗矛巨魔 / 鱼人 / 猫 / 软泥）" />
+            <input id="wClass" type="text" placeholder="职业/身份（如：德鲁伊 / 术士）" />
+          </div>
+          <div class="row">
+            <input id="wGender" type="text" placeholder="性别" style="max-width:90px;" />
+            <input id="wFaction" type="text" placeholder="阵营（部落 / 联盟 / 中立）" />
+            <select id="wLangMode">
+              <option value="human_speech">🗣️ 正常人话+种族口癖</option>
+              <option value="klingon_speech">⚔️ 克林贡语体系（tlhIngan Hol）</option>
+              <option value="non_human_strict">🐾 非人声带（禁人话·纯音效）</option>
+              <option value="telepathy_or_comedy">✨ 心灵传音 / 整活反差</option>
+            </select>
+          </div>
+          <div class="row" style="align-items:center; font-size:12px; color:var(--muted);">
+            <label><input type="checkbox" id="wDruidForms" /> 自动附加德鲁伊多形态（人形 ↔ 猎豹/巨熊·禁人话 ↔ 心灵传音）</label>
+          </div>
+          <div class="row">
+            <input id="wPersonality" type="text" placeholder="性格标签（逗号分隔，如：狡诈, 讲义气, 暴躁）" />
+          </div>
+          <div class="row">
+            <input id="wGlance" type="text" placeholder="第一眼印象 At a Glance（逗号分隔 2~3 条画面细节）" />
+          </div>
+          <div class="row">
+            <textarea id="wBackstory" placeholder="人物背景小传（可留空让 AI 补全）"></textarea>
+          </div>
+          <div class="row">
+            <input id="wHook" type="text" placeholder="剧情钩子 Hook（方便别人搭话的秘密或特征）" />
+          </div>
+          <div class="row">
+            <input id="wMarkers" type="text" placeholder="口癖/常用词（逗号分隔，如：兄弟, 洛阿在上）" />
+          </div>
+          <div class="row">
+            <input id="wIdealVoice" type="text" placeholder="🎙️ 理想声音描述（选填，如：低沉厚重、沧桑沙哑、带着压抑的怒火）" />
+          </div>
+          <div class="row">
+            <button id="completeCardBtn" class="btn teal" style="flex:1" onclick="aiCompleteMyCard()">✨ AI 补全空白项并生成声线描述</button>
+            <button class="btn primary" style="flex:1" onclick="applyCustomCard()">✅ 保存并使用这张卡</button>
+          </div>
+        </div>
+
+          </div><!-- /card-scroll step 1 -->
+          <div class="step-footer">
+            <span style="font-size:11.5px; color:var(--muted);">保存或选好小卡后，进入下一步调音色</span>
+            <button class="btn primary" onclick="setWizardStep(2)">下一步：音色口癖 →</button>
+          </div>
+        </div><!-- /stepPane1 -->
+
+        <!-- STEP 2 PANE -->
+        <div id="stepPane2" class="step-pane">
+          <h2><span>Step 2 · 确认音色 / 口音 / 口癖</span></h2>
+          <div class="card-scroll">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">用文字微调角色的大体音色、口音与口癖，保存后声线会随之更新：</div>
+            <div style="font-size:11.5px; color:var(--gold); margin-bottom:4px; font-weight:600;">🎙️ 音色质感描述</div>
+            <div class="row" style="margin-bottom:6px;">
+              <input id="s2Timbre" type="text" placeholder="如：低沉沙哑 / 清冷御姐 / 尖细狡黠 / 霸气战吼" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px;">
+              <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="appendS2Timbre('低沉沙哑')">低沉沙哑</button>
+              <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="appendS2Timbre('霸气战吼')">霸气战吼</button>
+              <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="appendS2Timbre('神经质癫狂')">神经质癫狂</button>
+              <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="appendS2Timbre('阴险嘴贫')">阴险嘴贫</button>
+              <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="appendS2Timbre('清冷空灵')">清冷空灵</button>
+              <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="appendS2Timbre('活泼少女')">活泼少女</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--gold); margin-bottom:4px; font-weight:600;">🗣️ 口音 / 语调风格</div>
+            <div class="row" style="margin-bottom:10px;">
+              <input id="s2Accent" type="text" placeholder="如：慵懒拖长 / 庄严顿挫 / 语速极快 / 贵族轻蔑" />
+            </div>
+            <div style="font-size:11.5px; color:var(--gold); margin-bottom:4px; font-weight:600;">💬 口癖 / 常用词（逗号分隔）</div>
+            <div class="row" style="margin-bottom:12px;">
+              <input id="s2Markers" type="text" placeholder="如：兄弟, 洛阿在上, 繁文缛节" />
+            </div>
+            <div class="row" style="margin-bottom:8px;">
+              <button id="saveVoiceTraitsBtn" class="btn primary" style="flex:1.4; padding:8px 10px;" onclick="saveVoiceTraitsAndUpdate()">✨ 保存文字并更新声线</button>
+              <button class="btn teal" style="flex:0.9; padding:8px 10px;" onclick="auditionRoleLine()">🔊 试听推测声线</button>
+            </div>
+            <div id="inferredVoiceHint" style="font-size:12px; color:var(--accent); line-height:1.5; margin-top:6px;"></div>
+          </div>
+          <div class="step-footer">
+            <button class="btn" onclick="setWizardStep(1)">← 返回小卡</button>
+            <button class="btn primary" onclick="setWizardStep(3)">下一步：确认声线 →</button>
+          </div>
+        </div><!-- /stepPane2 -->
+
+        <!-- STEP 3 PANE -->
+        <div id="stepPane3" class="step-pane">
+          <h2>
+            <span>Step 3 · 确认可用声线</span>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button id="vTabPreset" class="btn active" style="padding:4px 9px; font-size:11px;" onclick="setVoiceTab('preset')">🎮 默认 / 试听库</button>
+              <button id="vTabCustom" class="btn" style="padding:4px 9px; font-size:11px;" onclick="setVoiceTab('custom')">🧬 录音变声</button>
+            </div>
+          </h2>
+          <div class="card-scroll">
+
+          <!-- Tab 1: Monster Hunter / Elden Ring style Voice Type Grid -->
+          <div id="voicePresetPanel">
+            <div style="display:flex; gap:6px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+              <div style="display:flex; gap:4px;">
+                <button class="btn active" data-gfilter="all" style="padding:3px 8px; font-size:11px;" onclick="setGenderFilter('all')">全部</button>
+                <button class="btn" data-gfilter="male" style="padding:3px 8px; font-size:11px;" onclick="setGenderFilter('male')">男声</button>
+                <button class="btn" data-gfilter="female" style="padding:3px 8px; font-size:11px;" onclick="setGenderFilter('female')">女声</button>
+              </div>
+              <span style="font-size:11px; color:var(--muted);">点击任意 Type 立即试听并选用</span>
+            </div>
+            <div id="voiceGrid" class="voice-grid"></div>
+            <div class="slider-grid">
+              <div class="slider-cell">
+                <div class="slider-cell-head"><span>⚡ 语速</span><span id="speedVal" style="color:var(--gold); font-weight:700;">1.05x</span></div>
+                <input id="speedSlider" type="range" min="0.65" max="1.60" step="0.05" value="1.05" />
+              </div>
+              <div class="slider-cell">
+                <div class="slider-cell-head"><span>🎭 戏精夸张度</span><span id="dramaVal" style="color:var(--purple); font-weight:700;">0.70</span></div>
+                <input id="dramaSlider" type="range" min="0.30" max="1.00" step="0.05" value="0.70" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Custom Voiceprint Morph / Fusion -->
+          <div id="voiceCustomPanel" style="display:none;">
+            <div class="row" style="align-items:center;">
+              <button id="recSampleBtn" class="btn teal" onclick="toggleRecordSample()">🎤 可选：录 10~15 秒我的声纹</button>
+              <span id="sampleStatus" style="font-size:12px; color:var(--muted);">未录制（可直接纯生成）</span>
+            </div>
+            <div class="row">
+              <select id="voiceMode">
+                <option value="design">① 纯角色原生生成（免录，按目标声线直接生成）</option>
+                <option value="clone_morph">② 本人声纹变形（保留你底色 + 注入目标角色质感）</option>
+                <option value="fuse_morph">③ 本人 × 目标声线融合（自选要融合的角色声线）</option>
+              </select>
+            </div>
+            <div class="row" style="gap:6px;">
+              <select id="fusionTargetSelect" style="flex:1.5;">
+                <option value="auto">🎯 融合目标：跟随当前角色卡设定</option>
+                <option value="elf_female">✨ 空灵温柔精灵女声（清澈/悠扬）</option>
+                <option value="cute_girl">🎀 活泼俏皮少女声（元气/灵动）</option>
+                <option value="royal_mage_female">🔥 傲娇华丽御姐法师（高贵/有气场）</option>
+                <option value="goblin_female">😈 鬼灵精怪女地精（尖细/语速快/俏皮狡黠）</option>
+                <option value="cat_girl">🐱 傲娇甜美猫娘（慵懒/轻快）</option>
+                <option value="troll_male">🦴 沙哑豪迈巨魔男声（低沉/部落口音）</option>
+                <option value="goblin_male">💰 阴险捏嗓男地精（尖细鼻音/奸笑）</option>
+                <option value="tavern_male">🍺 热血洪亮旅店老板（豪迈大笑）</option>
+                <option value="undead_whisper">💀 幽深冷幽默亡灵（低沉/微沙哑）</option>
+              </select>
+              <select id="fusionGenderSelect" style="flex:0.8;">
+                <option value="auto">性别：随角色卡</option>
+                <option value="female">👩 锁定女声</option>
+                <option value="male">👨 锁定男声</option>
+              </select>
+            </div>
+            <div id="strengthRow" class="row" style="display:none; align-items:center; font-size:12px; color:var(--muted);">
+              <span style="white-space:nowrap;">融合倾向（左像我 ↔ 右像角色）:</span>
+              <input id="promptStrength" type="range" min="0.2" max="0.85" step="0.05" value="0.45" style="flex:1" />
+              <span id="strengthVal">0.45</span>
+            </div>
+            <div class="row">
+              <button id="designBtn" class="btn primary" style="width:100%" onclick="designVoices()">✨ 生成 3 个 ElevenLabs 声线小样试听</button>
+            </div>
+            <div id="voicePreviews"></div>
+
+            <!-- Direct IVC Clone from Audio File (e.g. Hearthstone Murloc / Game Voice Clip) -->
+            <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+              <div style="font-size:12px; color:var(--gold); font-weight:600; margin-bottom:6px;">📼 直接复制音频为我的专属声线（IVC 语音克隆）</div>
+              <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">上传任意参考配音（如炉石鱼人/魔兽角色音频/自己的干声，支持多选 MP3/WAV/OGG），直接克隆成自己的声线：</div>
+              <div class="row">
+                <input id="ivcName" type="text" placeholder="给克隆声线起个名（如：炉石鱼人克隆）" />
+              </div>
+              <div class="row" style="align-items:center;">
+                <input id="ivcFiles" type="file" accept="audio/*" multiple style="font-size:12px; color:var(--muted); flex:1;" />
+                <button id="ivcBtn" class="btn teal" style="white-space:nowrap;" onclick="cloneFromUpload()">🧬 一键克隆</button>
+              </div>
+            </div>
+          </div>
+
+            <div id="activeVoiceInfo" style="font-size:12px; color:#86efac; margin-top:8px;"></div>
+          </div><!-- /card-scroll step 3 -->
+          <div class="step-footer">
+            <button class="btn" onclick="setWizardStep(2)">← 返回调音色</button>
+            <button class="btn teal" onclick="auditionRoleLine()">🔊 试听当前声线</button>
+          </div>
+        </div><!-- /stepPane3 -->
+      </div>
+    </div>
+
+    <!-- Right: Step 4 Live RP Stage (100% single-screen height!) -->
+    <div class="col-pane">
+      <div class="card">
+        <h2>
+          <span>Step 4 · 开演舞台（实时变声 / 文字转）</span>
+          <span style="font-size:11.5px; font-weight:400; color:var(--muted);">选定声线后即可开麦或发文字演戏</span>
+        </h2>
+
+        <!-- Avatar + CoreS3 Live Sync Panel -->
+        <div class="hw-stage" style="flex-wrap:wrap;">
+          <div id="avatarBox" class="avatar-box">
+            <img id="avatarImg" style="display:none;" alt="Character Avatar" />
+            <div id="avatarPlaceholder" class="avatar-placeholder">🎭 角色形象生成中...</div>
+          </div>
+          <div class="hw-info">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <div style="font-size:13.5px; font-weight:700; color:var(--gold); display:flex; align-items:center; gap:6px;">
+                <span>📟 形象与音频载体</span>
+                <span id="hwStateBadge" class="tag">待机中</span>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <select id="vadModeSelect" style="width:auto; padding:4px 7px; font-size:11px;" onchange="setHardwareVad(this.value)">
+                  <option value="0" selected>🛡️ VAD 强抗噪</option>
+                  <option value="1">⚖️ VAD 标准</option>
+                  <option value="2">🎙️ VAD 高灵敏</option>
+                </select>
+                <select id="avatarStyleSelect" style="width:auto; padding:4px 7px; font-size:11px;" onchange="generateAvatar(true)">
+                  <option value="cartoon_chibi">卡通 Q版</option>
+                  <option value="pixel">像素风</option>
+                  <option value="anime_flat">扁平动漫</option>
+                </select>
+                <button id="regenAvatarBtn" class="btn teal" style="padding:4px 9px; font-size:11px;" onclick="generateAvatar(true)">🎨 刷新形象</button>
+              </div>
+            </div>
+            <div class="hw-meter-track" style="margin:8px 0 6px;"><div id="hwMeterFill" class="hw-meter-fill"></div></div>
+            <div style="display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap; font-size:11px; color:var(--muted);">
+              <div class="io-group">
+                <span>🎙️ 输入:</span>
+                <select id="audioInputSource" style="width:auto; padding:3px 7px; font-size:11px;" onchange="onAudioInputChanged()">
+                  <option value="cores3" selected>📟 CoreS3 话筒</option>
+                  <option value="mac">💻 Mac 麦克风</option>
+                </select>
+              </div>
+              <div class="io-group">
+                <span>🎧 输出:</span>
+                <select id="audioOutputSink" style="width:auto; max-width:190px; padding:3px 7px; font-size:11px;" onchange="applyAudioOutputSink()">
+                  <option value="">🔊 跟随 Mac 默认</option>
+                </select>
+                <button class="btn" style="padding:3px 7px; font-size:10.5px;" onclick="refreshAudioOutputs()">刷新</button>
+              </div>
+            </div>
+            <div id="hwSyncHint" style="font-size:11px; color:#94a3b8; margin-top:5px;">等待连接 CoreS3...</div>
+          </div>
+        </div>
+
+        <!-- Compact Form & Acting Controls -->
+        <div id="formBar" class="form-bar" style="margin-bottom:8px; padding:6px 9px;"></div>
+
+        <div id="styleBar" class="form-bar" style="flex-direction:column; align-items:stretch; gap:6px; margin-bottom:8px; padding:7px 9px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:11px; color:var(--muted);">🎬</span>
+            <button class="btn active" style="padding:4px 9px; font-size:11.5px;" data-style="auto" onclick="setActingStyle('auto')">🎭 自动</button>
+            <button class="btn" style="padding:4px 9px; font-size:11.5px;" data-style="rousing" onclick="setActingStyle('rousing')">🔥 激昂</button>
+            <button class="btn" style="padding:4px 9px; font-size:11.5px;" data-style="epic" onclick="setActingStyle('epic')">🏛️ 史诗</button>
+            <button class="btn" style="padding:4px 9px; font-size:11.5px;" data-style="absurd" onclick="setActingStyle('absurd')">🤪 荒诞</button>
+            <button class="btn" style="padding:4px 9px; font-size:11.5px;" data-style="hysterical" onclick="setActingStyle('hysterical')">🤯 歇斯底里</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="voiceEngineSelect" onchange="syncCardToHardware()" style="flex:1; min-width:180px; padding:4px 8px; font-size:11.5px;">
+              <option value="minimax_cn" selected>🇨🇳 MiniMax 中文情感演音（零洋腔·~0.8s·推荐）</option>
+              <option value="elevenlabs_direct">🎙️ ElevenLabs v3 克隆声线直出</option>
+              <option value="gemini_direct">🎬 Gemini 3.8 导演演戏直出</option>
+              <option value="elevenlabs_fast">⚡ ElevenLabs Turbo 极速（英文佳）</option>
+              <option value="dual_sts">🔥 双段借演技 STS（Boss 原声推荐）</option>
+            </select>
+            <label style="font-size:11.5px; color:var(--muted); cursor:pointer; white-space:nowrap;">
+              <input type="checkbox" id="reverbToggle" /> 回声
+            </label>
+          </div>
+        </div>
+
+        <!-- Push to Talk + Live Simultaneous Interpreter + Text -->
+        <div class="ptt-zone">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;">
+            <button id="liveBtn" class="btn teal" style="height:40px; padding:0 16px; border-radius:999px; font-size:13px; font-weight:700;" onclick="toggleLiveInterpreter()">
+              🟢 开启实时同传（实时变声）
+            </button>
+            <button id="pttBtn" class="ptt-btn"
+              onmousedown="startPTT()" onmouseup="stopPTT()" onmouseleave="stopPTT()"
+              ontouchstart="startPTT(event)" ontouchend="stopPTT(event)">
+              🎙️ 按住单句精演
+            </button>
+          </div>
+          <div id="liveStatus" style="font-size:11.5px; color:var(--accent); display:none;"></div>
+          <div id="modeHint" style="font-size:11.5px; color:var(--muted); text-align:center;">🎭 腼腆入戏：保原意，AI 推敲语气与音色</div>
+          <div class="row" style="width:100%; margin:0;">
+            <input id="textInput" type="text" placeholder="也可以直接输入大白话测试：如「奶妈快加血我要死了」「远离巫毒」「兄弟们冲啊」" onkeydown="if(event.key==='Enter') sendTextRP()" />
+            <button id="sendTextBtn" class="btn primary" style="white-space:nowrap" onclick="sendTextRP()">演出</button>
+          </div>
+          <div class="quick-phrases">
+            <button class="btn" onclick="quickSay('我受够了繁文缛节！')">🦁 葛孚雷：我受够了繁文缛节！</button>
+            <button class="btn" onclick="quickSay('诸位先祖，敬请见证！！')">🐉 葛瑞克：诸位先祖，敬请见证！！</button>
+            <button class="btn" onclick="quickSay('奶妈快加血，我要扛不住了！')">🩸 奶妈快加血</button>
+            <button class="btn" onclick="quickSay('远离巫毒')">⚡ 远离巫毒</button>
+            <button class="btn" onclick="quickSay('兄弟们冲啊，为了部落！')">🔥 为了部落</button>
+          </div>
+        </div>
+
+        <div id="feed" class="feed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ElevenLabs Key Modal -->
+<div id="keyModal" class="key-modal">
+  <div class="key-modal-inner">
+    <h3 style="margin-top:0; color:var(--gold);">配置 ElevenLabs API Key</h3>
+    <p style="font-size:12px; color:var(--muted);">Key 会写入本地 <code>.env</code>，用于声纹变形、角色配音和鱼人/猫/软泥音效生成。</p>
+    <input id="elKeyInput" type="password" placeholder="粘贴 sk_... 开头的 ElevenLabs API Key" />
+    <div class="row" style="margin-top:12px; justify-content:flex-end;">
+      <button class="btn" onclick="closeKeyModal()">取消</button>
+      <button class="btn primary" onclick="saveELKey()">保存并验证</button>
+    </div>
+    <div id="keyMsg" style="font-size:12px; margin-top:8px;"></div>
+  </div>
+</div>
+
+<script>
+let playerTier = 'shy';
+function setWizardStep(step) {
+  [1, 2, 3].forEach(n => {
+    document.getElementById(`stepTab${n}`)?.classList.toggle('active', n === step);
+    document.getElementById(`stepPane${n}`)?.classList.toggle('active', n === step);
+  });
+}
+let actingStyle = 'auto';
+function setActingStyle(s) {
+  actingStyle = s;
+  document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === s));
+}
+let presets = [];
+let currentCard = null;
+let sessionId = 's_' + Math.random().toString(36).slice(2, 8);
+let hasUserSample = false;
+
+let sampleRecorder = null, sampleChunks = [];
+let pttRecorder = null, pttChunks = [], isPTT = false;
+
+async function init() {
+  setTier(playerTier);
+  await refreshStatus();
+  connectHardwareWS();
+  const res = await fetch('/api/presets').then(r => r.json());
+  presets = res.presets || [];
+  userCards = res.user_cards || [];
+  renderPresets();
+  renderSavedCards();
+  if (userCards.length) selectCard(JSON.parse(JSON.stringify(userCards[0])));
+  else if (presets.length) selectCard(JSON.parse(JSON.stringify(presets[0])));
+  await loadLibraryVoices();
+}
+
+async function refreshStatus() {
+  const s = await fetch('/api/status').then(r => r.json());
+  const pg = document.getElementById('pillGemini');
+  pg.textContent = s.gemini_ready ? 'Gemini 多模态 ✅' : 'Gemini 未配置';
+  pg.className = 'pill ' + (s.gemini_ready ? 'ok' : 'warn');
+
+  const pe = document.getElementById('pillEL');
+  if (s.elevenlabs_ready) {
+    const info = s.elevenlabs_info || {};
+    pe.textContent = `ElevenLabs ✅ (余 ${(info.character_limit||0)-(info.character_count||0)}字)`;
+    pe.className = 'pill ok';
+  } else {
+    pe.textContent = 'ElevenLabs 未配置';
+    pe.className = 'pill warn';
+  }
+}
+
+function setTier(t) {
+  playerTier = t;
+  document.querySelectorAll('[data-tier]').forEach(b => b.classList.toggle('active', b.dataset.tier === t));
+  const hint = document.getElementById('modeHint');
+  if (hint) {
+    if (t === 'veteran') {
+      hint.textContent = '🛡️ 重度 RP 模式：自己演即可！AI 不改词、不改语气，只把你的原声换成角色音色';
+    } else if (t === 'shy') {
+      hint.textContent = '🎭 腼腆入戏模式：保留你的原话表达，AI 结合你的部分语气、角色设定与场景帮你推敲并放大戏剧语气';
+    } else {
+      hint.textContent = '🌱 萌新代演模式：不懂世界观也没关系！直接说大白话，AI 全程帮你翻成地道角色台词并飙戏';
+    }
+  }
+  syncCardToHardware();
+}
+
+let userCards = [];
+
+function renderSavedCards() {
+  const wrap = document.getElementById('savedCardsWrap');
+  const box = document.getElementById('savedCardButtons');
+  if (!wrap || !box) return;
+  if (!userCards.length) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  box.innerHTML = userCards.map((c, idx) => `
+    <span style="display:inline-flex; align-items:center; gap:2px;">
+      <button class="btn ${currentCard?.card_id===c.card_id?'active':''}" onclick="selectSavedCard(${idx})">⭐ ${c.meta.race}·${c.meta.name.split('·')[0]}</button>
+      <button class="btn" style="padding:4px 6px; font-size:11px; color:#fca5a5;" title="删除这张小卡" onclick="deleteSavedCard('${c.card_id}')">×</button>
+    </span>
+  `).join('');
+}
+
+function selectSavedCard(idx) {
+  selectCard(JSON.parse(JSON.stringify(userCards[idx])));
+}
+
+async function saveCurrentCard() {
+  if (!currentCard) return;
+  const r = await fetch('/api/cards/save', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ card: currentCard })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.detail || '保存失败');
+  userCards = d.user_cards || [];
+  currentCard = d.card;
+  renderSavedCards();
+  renderPresets();
+  renderTRP3();
+  alert(`✅ 已永久保存小卡「${currentCard.meta.name}」！刷新或重启后依然在「⭐ 我保存的小卡」里。`);
+}
+
+async function deleteSavedCard(cardId) {
+  if (!confirm('确定删除这张已保存的小卡吗？')) return;
+  const r = await fetch(`/api/cards/${encodeURIComponent(cardId)}`, { method: 'DELETE' });
+  const d = await r.json();
+  if (r.ok) {
+    userCards = d.user_cards || [];
+    renderSavedCards();
+  }
+}
+
+function renderPresets() {
+  const box = document.getElementById('presetButtons');
+  box.innerHTML = presets.map((p, idx) =>
+    `<button class="btn ${currentCard?.card_id===p.card_id?'active':''}" onclick="selectPreset(${idx})">${p.meta.race}·${p.meta.name.split('·')[0]}</button>`
+  ).join('');
+}
+
+function selectPreset(idx) {
+  selectCard(JSON.parse(JSON.stringify(presets[idx])));
+}
+
+function syncStep2TraitsFromCard(card) {
+  if (!card) return;
+  const m = card.meta || {};
+  const st = m.speech_traits || {};
+  const tEl = document.getElementById('s2Timbre');
+  const aEl = document.getElementById('s2Accent');
+  const mEl = document.getElementById('s2Markers');
+  const hintEl = document.getElementById('inferredVoiceHint');
+  if (tEl) tEl.value = card.voice_profile?.ideal_voice_cn || '';
+  if (aEl) aEl.value = st.sentence_ending || '';
+  if (mEl) mEl.value = (st.accent_markers || []).join(', ');
+  if (hintEl) hintEl.textContent = card.voice_suggestion_cn || '';
+}
+
+function appendS2Timbre(tag) {
+  const el = document.getElementById('s2Timbre');
+  if (!el) return;
+  const cur = el.value.trim();
+  if (!cur.includes(tag)) el.value = cur ? `${cur}、${tag}` : tag;
+}
+
+async function inferVoiceFromCard(forceReselect = true) {
+  if (!currentCard) return;
+  const hintEl = document.getElementById('inferredVoiceHint');
+  if (hintEl) hintEl.textContent = '⏳ 正在根据角色卡文字重新推测并匹配声线...';
+  try {
+    const r = await fetch('/api/voice/infer-from-card', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ card: currentCard, force_reselect: forceReselect }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || '声线推测失败');
+    currentCard = d.card;
+    renderTRP3();
+    syncStep2TraitsFromCard(currentCard);
+    updateActiveVoiceLabel();
+    if (typeof renderVoiceGrid === 'function') renderVoiceGrid();
+    await syncCardToHardware();
+    if (hintEl) hintEl.textContent = `✅ ${d.summary || '已更新推测声线'}`;
+  } catch (e) {
+    if (hintEl) hintEl.textContent = '⚠️ ' + e.message;
+  }
+}
+
+async function saveVoiceTraitsAndUpdate() {
+  if (!currentCard) return;
+  const btn = document.getElementById('saveVoiceTraitsBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 更新声线中...'; }
+  try {
+    currentCard.meta.speech_traits = currentCard.meta.speech_traits || { accent_markers: [], sentence_ending: '', interjections: [], forbidden_words: [] };
+    currentCard.meta.speech_traits.sentence_ending = (document.getElementById('s2Accent')?.value || '').trim();
+    currentCard.meta.speech_traits.accent_markers = _splitList(document.getElementById('s2Markers')?.value || '');
+    currentCard.voice_profile = currentCard.voice_profile || { mode: 'inferred', voice_id: null, voice_name: '', prompt_strength: 0.55 };
+    currentCard.voice_profile.ideal_voice_cn = (document.getElementById('s2Timbre')?.value || '').trim();
+    await inferVoiceFromCard(true);
+    if (typeof saveCurrentCard === 'function') saveCurrentCard();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ 保存文字并更新声线'; }
+  }
+}
+
+function selectCard(card) {
+  currentCard = card;
+  const rk = card?.meta?.race_key;
+  const engEl = document.getElementById('voiceEngineSelect');
+  if (engEl && (rk === 'godrick' || rk === 'godfrey') && card?.voice_profile?.voice_id) {
+    engEl.value = 'dual_sts';
+  }
+  renderPresets();
+  renderSavedCards();
+  renderTRP3();
+  renderForms();
+  syncStep2TraitsFromCard(card);
+  updateActiveVoiceLabel();
+  if (typeof renderVoiceGrid === 'function') renderVoiceGrid();
+  generateAvatar(false);
+}
+
+function setCardMode(mode) {
+  document.getElementById('rollPanel').style.display = mode === 'roll' ? 'block' : 'none';
+  document.getElementById('writePanel').style.display = mode === 'write' ? 'block' : 'none';
+  document.getElementById('tabRollBtn').classList.toggle('active', mode === 'roll');
+  document.getElementById('tabWriteBtn').classList.toggle('active', mode === 'write');
+  if (mode === 'write' && currentCard) fillWriteFormFromCard(currentCard);
+}
+
+function fillWriteFormFromCard(card) {
+  const m = card.meta || {};
+  document.getElementById('wName').value = m.name || '';
+  document.getElementById('wTitle').value = m.title || '';
+  document.getElementById('wRace').value = m.race || '';
+  document.getElementById('wClass').value = m.class_name || '';
+  document.getElementById('wGender').value = m.gender || '';
+  document.getElementById('wFaction').value = m.faction || '';
+  document.getElementById('wPersonality').value = (m.personality || []).join(', ');
+  document.getElementById('wGlance').value = (m.at_a_glance || []).join(', ');
+  document.getElementById('wBackstory').value = m.backstory || '';
+  document.getElementById('wHook').value = m.rp_hook || '';
+  document.getElementById('wMarkers').value = (m.speech_traits?.accent_markers || []).join(', ');
+  document.getElementById('wIdealVoice').value = card.voice_profile?.ideal_voice_cn || '';
+  const activeForm = (card.forms || []).find(f => f.form_id === card.active_form_id) || (card.forms || [])[0];
+  if (activeForm) document.getElementById('wLangMode').value = activeForm.language_mode || 'human_speech';
+  document.getElementById('wDruidForms').checked = (card.forms || []).length > 1;
+}
+
+function clearWriteForm() {
+  ['wName','wTitle','wRace','wClass','wGender','wFaction','wPersonality','wGlance','wBackstory','wHook','wMarkers','wIdealVoice']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('wLangMode').value = 'human_speech';
+  document.getElementById('wDruidForms').checked = false;
+}
+
+function _splitList(s) {
+  return (s || '').split(/[,，、/]/).map(x => x.trim()).filter(Boolean);
+}
+
+function _inferRaceKey(race) {
+  const r = (race || '').toLowerCase();
+  if (r.includes('巨魔') || r.includes('troll')) return 'troll';
+  if (r.includes('暗夜') || r.includes('night elf')) return 'night_elf';
+  if (r.includes('亡灵') || r.includes('被遗忘') || r.includes('undead')) return 'undead';
+  if (r.includes('鱼人') || r.includes('murloc')) return 'murloc';
+  if (r.includes('软泥') || r.includes('史莱姆') || r.includes('ooze') || r.includes('slime')) return 'ooze';
+  if (r.includes('猫') || r.includes('cat')) return 'beast';
+  return 'other';
+}
+
+function _readWriteFormPartial() {
+  return {
+    name: document.getElementById('wName').value.trim(),
+    title: document.getElementById('wTitle').value.trim(),
+    race: document.getElementById('wRace').value.trim(),
+    class_name: document.getElementById('wClass').value.trim(),
+    gender: document.getElementById('wGender').value.trim(),
+    faction: document.getElementById('wFaction').value.trim(),
+    language_mode: document.getElementById('wLangMode').value,
+    include_druid_forms: document.getElementById('wDruidForms').checked,
+    personality: _splitList(document.getElementById('wPersonality').value),
+    at_a_glance: _splitList(document.getElementById('wGlance').value),
+    backstory: document.getElementById('wBackstory').value.trim(),
+    rp_hook: document.getElementById('wHook').value.trim(),
+    accent_markers: _splitList(document.getElementById('wMarkers').value),
+    ideal_voice_cn: document.getElementById('wIdealVoice').value.trim(),
+  };
+}
+
+function applyCustomCard() {
+  const p = _readWriteFormPartial();
+  if (!p.name && !p.race) return alert('至少填一下角色名或种族吧！');
+  const race = p.race || '冒险者';
+  const name = p.name || '无名旅人';
+  const langMode = p.language_mode;
+  const forms = [{
+    form_id: 'default',
+    name: langMode === 'non_human_strict' ? `${race}本态（禁人话）` : `${race}本态`,
+    language_mode: langMode,
+    voice_description: `A distinctive World of Warcraft ${race} ${p.class_name || ''} voice matching personality: ${(p.personality||[]).join(', ') || 'expressive fantasy character'}.`,
+    sfx_hint: langMode === 'non_human_strict' ? `fantasy ${race} creature vocalization and sound effects` : null,
+    audio_effect_env: langMode === 'telepathy_or_comedy' ? 'hall' : null,
+  }];
+  if (p.include_druid_forms) {
+    forms.push(
+      { form_id: 'cat_form', name: '猎豹形态（猫德·禁人话）', language_mode: 'non_human_strict', voice_description: 'Feline panther vocalizations only.', sfx_hint: 'fantasy panther feline growl and hiss', audio_effect_env: null },
+      { form_id: 'bear_form', name: '巨熊形态（熊T·禁人话）', language_mode: 'non_human_strict', voice_description: 'Deep forest bear roars only.', sfx_hint: 'massive fantasy bear roar and snort', audio_effect_env: null },
+      { form_id: 'telepathy', name: '翡翠心灵传音（高阶特例）', language_mode: 'telepathy_or_comedy', voice_description: 'Ethereal echoing telepathic druid whisper.', sfx_hint: null, audio_effect_env: 'hall' }
+    );
+  }
+  selectCard({
+    card_id: (currentCard?.is_saved ? currentCard.card_id : 'manual_' + Date.now()),
+    meta: {
+      name, title: p.title || '艾泽拉斯旅人', race, race_key: _inferRaceKey(race),
+      class_name: p.class_name || '冒险者', gender: p.gender || '未知', faction: p.faction || '中立',
+      personality: p.personality.length ? p.personality : ['神秘'],
+      at_a_glance: p.at_a_glance.length ? p.at_a_glance : ['眼神中透着艾泽拉斯的沧桑'],
+      backstory: p.backstory || '一位踏上艾泽拉斯旅途的神秘角色。',
+      rp_hook: p.rp_hook || '随时可以上前搭话。',
+      speech_traits: {
+        accent_markers: p.accent_markers, sentence_ending: '', interjections: [], forbidden_words: ['OK', 'YYDS', '666']
+      }
+    },
+    active_form_id: forms[0].form_id,
+    forms,
+    voice_profile: {
+      mode: 'inferred',
+      voice_id: null,
+      voice_name: `${race}·${name}`,
+      prompt_strength: 0.55,
+      ideal_voice_cn: p.ideal_voice_cn || '',
+    }
+  });
+  setCardMode('roll');
+  inferVoiceFromCard(true).then(() => saveCurrentCard());
+}
+
+async function aiCompleteMyCard() {
+  const partial = _readWriteFormPartial();
+  const btn = document.getElementById('completeCardBtn');
+  btn.disabled = true; btn.textContent = '✨ AI 补全中...';
+  try {
+    const r = await fetch('/api/card/complete', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ partial, player_tier: playerTier })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || '补全失败');
+    selectCard(d.card);
+    setCardMode('roll');
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '✨ AI 补全空白项并生成声线描述';
+  }
+}
+
+function renderTRP3() {
+  if (!currentCard) return;
+  const m = currentCard.meta;
+  const box = document.getElementById('trp3Display');
+  box.innerHTML = `
+    <div class="trp3-header">
+      <div class="trp3-name">${m.name}</div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <span class="trp3-sub">${m.race} · ${m.class_name} · ${m.faction}</span>
+        <button class="btn teal" style="padding:3px 8px; font-size:11px;" onclick="saveCurrentCard()">💾 保存此卡</button>
+        <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="setCardMode('write')">✏️ 编辑</button>
+      </div>
+    </div>
+    <div class="trp3-sub" style="margin-bottom:6px;">&lt;${m.title}&gt;</div>
+    <div class="tags">${(m.personality||[]).map(p=>`<span class="tag">${p}</span>`).join('')}</div>
+    <div class="trp3-section"><b>第一眼印象 (At a Glance)：</b></div>
+    <div class="tags">${(m.at_a_glance||[]).map(g=>`<span class="tag glance">👁️ ${g}</span>`).join('')}</div>
+    <div class="trp3-section"><b>背景：</b>${m.backstory}</div>
+    <div class="trp3-section"><b>剧情钩子 (Hook)：</b>${m.rp_hook}</div>
+    <div class="trp3-section"><b>口癖：</b>${(m.speech_traits?.accent_markers||[]).join(' / ') || '（无特定口癖）'}</div>
+    ${currentCard.voice_profile?.ideal_voice_cn ? `<div class="trp3-section"><b>🎙️ 理想声音设定：</b>${currentCard.voice_profile.ideal_voice_cn}</div>` : ''}
+    ${currentCard.voice_suggestion_cn ? `<div class="trp3-section"><b>AI 声线建议：</b>${currentCard.voice_suggestion_cn}</div>` : ''}
+  `;
+}
+
+function renderForms() {
+  const bar = document.getElementById('formBar');
+  const forms = currentCard?.forms || [];
+  bar.innerHTML = forms.map(f => {
+    const active = f.form_id === currentCard.active_form_id;
+    const badge = f.language_mode === 'non_human_strict'
+      ? `<span class="mode-badge strict">禁人话·纯音效</span>`
+      : (f.language_mode === 'creature_tts'
+        ? `<span class="mode-badge strict" style="background:#0c4a6e; color:#7dd3fc;">炉石鱼人配音</span>`
+        : (f.language_mode === 'klingon_speech'
+          ? `<span class="mode-badge" style="background:#4c1d95; color:#ddd6fe;">克林贡语</span>`
+          : (f.language_mode === 'telepathy_or_comedy' ? `<span class="mode-badge">传音/整活</span>` : '')));
+    return `<button class="btn ${active?'active':''}" onclick="switchForm('${f.form_id}')">${f.name}${badge}</button>`;
+  }).join('');
+}
+
+function switchForm(formId) {
+  currentCard.active_form_id = formId;
+  renderForms();
+  generateAvatar(false);
+}
+
+function toggleIdealVoiceBox() {
+  const body = document.getElementById('idealVoiceBody');
+  const hint = document.getElementById('idealVoiceToggleHint');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  hint.textContent = open ? '收起 ▴' : '展开 ▾';
+}
+
+function appendVoiceTag(tag) {
+  const inp = document.getElementById('idealVoiceInput');
+  const cur = inp.value.trim();
+  if (!cur) { inp.value = tag; return; }
+  if (!cur.includes(tag)) inp.value = `${cur}、${tag}`;
+}
+
+async function rollCard() {
+  const idea = document.getElementById('ideaInput').value.trim();
+  const ideal_voice = document.getElementById('idealVoiceInput')?.value.trim() || '';
+  const btn = document.getElementById('genCardBtn');
+  btn.disabled = true; btn.textContent = '🎲 Roll 中...';
+  try {
+    const r = await fetch('/api/card/generate', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ idea, player_tier: playerTier, ideal_voice })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Roll 失败');
+    selectCard(d.card);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🎲 Roll 一个';
+  }
+}
+
+document.getElementById('voiceMode').addEventListener('change', (e) => {
+  const v = e.target.value;
+  document.getElementById('strengthRow').style.display = (v==='clone_morph'||v==='fuse_morph') ? 'flex' : 'none';
+});
+document.getElementById('promptStrength').addEventListener('input', (e) => {
+  document.getElementById('strengthVal').textContent = e.target.value;
+});
+document.getElementById('speedSlider').addEventListener('input', (e) => {
+  document.getElementById('speedVal').textContent = e.target.value + 'x';
+});
+document.getElementById('dramaSlider').addEventListener('input', (e) => {
+  document.getElementById('dramaVal').textContent = e.target.value;
+});
+
+let libraryVoices = [];
+let genderFilter = 'all';
+let previewAudio = new Audio();
+let playingVoiceId = null;
+
+const RPG_VOICE_TAGS = {
+  '阴险地精_嘎吱': '💰 捏嗓尖细阴险地精奸商',
+  '摩戈尔_鱼人': '🐟 炉石官方鱼人原声克隆',
+  '拉斯塔哈_巨魔': '🗿 炉石官方巨魔大王克隆',
+  '泰兰德_暗夜精灵': '🌙 炉石官方暗夜精灵克隆',
+  '古尔丹_亡灵': '💀 炉石官方粗粝沙哑亡灵克隆',
+  'Murloc_Hearthstone': '炉石鱼人 · 弹舌怪叫',
+  'Callum': '沙哑诡诈 · 巨魔/盗贼',
+  'Harry': '狂野战士 · 兽人/矮人',
+  'George': '沉稳老兵 · 法师/骑士',
+  'Roger': '低沉磁性 · 亡灵/长官',
+  'Charlie': '浑厚热血 · 战士/猎人',
+  'Sarah': '成熟御姐 · 暗夜德鲁伊',
+  'Laura': '古灵精怪 · 地精/整活',
+  'Alice': '清冷贵族 · 血精灵/祭司',
+  'Matilda': '明朗干练 · 游侠/女骑',
+  'River': '中性空灵 · 自然/幽灵',
+  'Liam': '轻快少年 · 冒险新人',
+  'Will': '随性浪子 · 酒馆旅人',
+};
+
+function setVoiceTab(tab) {
+  document.getElementById('voicePresetPanel').style.display = tab === 'preset' ? 'block' : 'none';
+  document.getElementById('voiceCustomPanel').style.display = tab === 'custom' ? 'block' : 'none';
+  document.getElementById('vTabPreset').classList.toggle('active', tab === 'preset');
+  document.getElementById('vTabCustom').classList.toggle('active', tab === 'custom');
+}
+
+function setGenderFilter(g) {
+  genderFilter = g;
+  document.querySelectorAll('[data-gfilter]').forEach(b => b.classList.toggle('active', b.dataset.gfilter === g));
+  renderVoiceGrid();
+}
+
+async function loadLibraryVoices() {
+  const d = await fetch('/api/voices').then(r => r.json());
+  libraryVoices = d.voices || [];
+  renderVoiceGrid();
+}
+
+function renderVoiceGrid() {
+  const grid = document.getElementById('voiceGrid');
+  if (!libraryVoices.length) {
+    grid.innerHTML = '<div style="font-size:12px; color:var(--muted); grid-column:1/-1;">配置 ElevenLabs Key 后自动加载捏人声线库</div>';
+    return;
+  }
+  const rank = (v) => (v.provider === 'minimax' ? 2 : (v.category === 'cloned' ? 1 : 0));
+  const list = libraryVoices.filter(v => {
+    if (genderFilter === 'all') return true;
+    return (v.labels?.gender || '') === genderFilter || v.category === 'cloned';
+  }).sort((a, b) => rank(b) - rank(a));
+  const activeId = currentCard?.voice_profile?.voice_id;
+  grid.innerHTML = list.map((v, idx) => {
+    const shortName = (v.name || '').split(' - ')[0].trim();
+    const rpgTag = RPG_VOICE_TAGS[shortName] || `${v.provider === 'minimax' ? '🇨🇳MiniMax' : '🌐EL'} · ${v.labels?.descriptive || v.category || '声线'}`;
+    const num = String(idx + 1).padStart(2, '0');
+    const isAct = activeId === v.voice_id;
+    const isPlay = playingVoiceId === v.voice_id;
+    return `
+      <button class="voice-tile ${isAct?'active':''} ${isPlay?'playing':''}" onclick="pickAndPreviewVoice('${v.voice_id}')">
+        <div>
+          <div class="voice-tile-title">Type ${num} · ${shortName}</div>
+          <div class="voice-tile-sub">${rpgTag}</div>
+        </div>
+        <span class="voice-tile-icon">${isPlay ? '🔊' : '▶'}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function pickAndPreviewVoice(voiceId) {
+  const v = libraryVoices.find(x => x.voice_id === voiceId);
+  if (!v || !currentCard) return;
+  const shortName = (v.name || '').split(' - ')[0].trim();
+  currentCard.voice_profile = currentCard.voice_profile || { mode: 'preset' };
+  currentCard.voice_profile.voice_id = v.voice_id;
+  currentCard.voice_profile.voice_name = shortName;
+  // Auto-align engine with the selected voice provider so audition voice === speaking voice!
+  const engEl = document.getElementById('voiceEngineSelect');
+  if (engEl) {
+    if (v.provider === 'minimax' || String(v.voice_id).startsWith('mm:')) {
+      engEl.value = 'minimax_cn';
+    } else if (engEl.value === 'minimax_cn' || engEl.value === 'gemini_direct') {
+      engEl.value = 'elevenlabs_direct';
+    }
+  }
+  updateActiveVoiceLabel();
+  syncCardToHardware();
+
+  if (v.preview_url) {
+    previewAudio.pause();
+    previewAudio = new Audio(v.preview_url);
+    previewAudio.playbackRate = parseFloat(document.getElementById('speedSlider').value) || 1.05;
+    playingVoiceId = voiceId;
+    renderVoiceGrid();
+    previewAudio.onended = () => { playingVoiceId = null; renderVoiceGrid(); };
+    previewAudio.play().catch(() => {});
+  } else {
+    renderVoiceGrid();
+  }
+}
+
+async function auditionRoleLine() {
+  if (!currentCard) return;
+  const btn = document.getElementById('auditionBtn');
+  btn.disabled = true; btn.textContent = '🔊 合成试听...';
+  try {
+    const sampleLine = (currentCard.meta?.speech_traits?.interjections?.[0]) || '兄弟，准备好开怪了吗？';
+    await performRP({ text: sampleLine });
+  } finally {
+    btn.disabled = false; btn.textContent = '🔊 试听角色台词';
+  }
+}
+
+function updateActiveVoiceLabel() {
+  const el = document.getElementById('activeVoiceInfo');
+  const vp = currentCard?.voice_profile;
+  el.textContent = vp?.voice_id ? `✅ 当前已绑定声线：${vp.voice_name} (${vp.voice_id.slice(0,8)}...)` : '💡 尚未绑定专属声线（直接飙戏时将自动使用默认声线或非人 SFX）';
+}
+
+async function toggleRecordSample() {
+  const btn = document.getElementById('recSampleBtn');
+  if (sampleRecorder && sampleRecorder.state === 'recording') {
+    sampleRecorder.stop();
+    btn.textContent = '🎤 可选：录 10~15 秒我的声纹';
+    btn.className = 'btn teal';
+    return;
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  sampleChunks = [];
+  sampleRecorder = new MediaRecorder(stream);
+  sampleRecorder.ondataavailable = e => { if (e.data.size) sampleChunks.push(e.data); };
+  sampleRecorder.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(sampleChunks, { type: 'audio/webm' });
+    const fd = new FormData();
+    fd.append('session_id', sessionId);
+    fd.append('audio', blob, 'sample.webm');
+    document.getElementById('sampleStatus').textContent = '上传中...';
+    const r = await fetch('/api/voice/upload-sample', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (r.ok) {
+      hasUserSample = true;
+      document.getElementById('sampleStatus').textContent = `✅ 已录声纹 (${(d.bytes/1024).toFixed(1)}KB)`;
+    } else {
+      document.getElementById('sampleStatus').textContent = '❌ ' + (d.detail || '录音失败');
+    }
+  };
+  sampleRecorder.start();
+  btn.textContent = '⏹️ 停止录制（建议说满 10 秒）';
+  btn.className = 'btn danger';
+}
+
+const FUSION_TARGET_PROMPTS = {
+  elf_female: 'A clear, ethereal, graceful young female fantasy elf voice with silvery resonance, gentle poetic cadence, and serene warmth.',
+  cute_girl: 'A bright, lively, cheerful young female voice with playful energy, crisp clear articulation, and charming spirited tone.',
+  royal_mage_female: 'A poised, confident, slightly haughty aristocratic female arcane mage voice, clear velvety timbre, theatrical and commanding.',
+  goblin_female: 'A cheeky, high-pitched, fast-talking mischievous female goblin voice with sly playful energy and bright quirky character.',
+  cat_girl: 'A sweet, playful, slightly aloof young female voice with purring melodic warmth and nimble expressive phrasing.',
+  troll_male: 'A raspy, charismatic male fantasy troll voice with deep warm resonance, playful cadence, and bold theatrical flair.',
+  goblin_male: 'A sneaky, high-pitched nasal male goblin voice, fast-talking, cunning and mischievous with cackling energy.',
+  tavern_male: 'A booming, hearty, jovial male tavern innkeeper voice with rich chest resonance and enthusiastic dramatic laughter.',
+  undead_whisper: 'A dry, sardonic, eerie low voice with subtle shadowy rasp and deadpan dark humor.',
+};
+
+async function designVoices() {
+  if (!currentCard) return;
+  const mode = document.getElementById('voiceMode').value;
+  const useSample = (mode === 'clone_morph' || mode === 'fuse_morph');
+  if (useSample && !hasUserSample) {
+    return alert('请先点上方「录 10~15 秒我的声纹」，或切换为「① 纯角色原生生成（免录）」！');
+  }
+
+  const targetKey = document.getElementById('fusionTargetSelect')?.value || 'auto';
+  const genderLock = document.getElementById('fusionGenderSelect')?.value || 'auto';
+  const cardGender = String(currentCard.meta?.gender || '').toLowerCase();
+  const wantFemale = genderLock === 'female' || (genderLock === 'auto' && (cardGender.includes('女') || cardGender.includes('female')));
+  const wantMale = genderLock === 'male' || (genderLock === 'auto' && (cardGender.includes('男') || cardGender.includes('male')));
+
+  const activeForm = currentCard.forms.find(f => f.form_id === currentCard.active_form_id) || currentCard.forms[0];
+  let baseDesc = targetKey !== 'auto' ? FUSION_TARGET_PROMPTS[targetKey] : (activeForm.voice_description || '');
+
+  // Enforce gender so female users NEVER get turned into a raspy male voice!
+  if (wantFemale) {
+    baseDesc = baseDesc.replace(/\bmale\b/gi, 'female').replace(/\bman\b/gi, 'woman').replace(/\bdeep gravelly\b/gi, 'expressive clear');
+    baseDesc = `Clear, natural FEMALE voice (strictly female pitch and feminine vocal timbre, NOT male, NOT smoky/raspy male). ${baseDesc}`;
+  } else if (wantMale) {
+    baseDesc = `Clear, expressive MALE voice. ${baseDesc}`;
+  }
+
+  let desc = baseDesc;
+  if (mode === 'fuse_morph') {
+    desc = `Smoothly blend the speaker's natural voice identity and gender pitch with this target style: ${baseDesc}`;
+  }
+
+  const btn = document.getElementById('designBtn');
+  btn.disabled = true; btn.textContent = '⏳ 生成 3 个声线小样中（约 6~10 秒）...';
+  try {
+    const r = await fetch('/api/voice/design', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        voice_description: desc,
+        use_user_sample: useSample,
+        session_id: sessionId,
+        prompt_strength: parseFloat(document.getElementById('promptStrength').value)
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || '生成失败');
+    const previews = d.previews || [];
+    const box = document.getElementById('voicePreviews');
+    box.innerHTML = previews.map((p, i) => `
+      <div class="preview-item">
+        <span style="font-size:12px;">小样 #${i+1}</span>
+        <audio controls src="data:${p.media_type||'audio/mpeg'};base64,${p.audio_base_64}"></audio>
+        <button class="btn teal preview-save-btn" data-gen-id="${p.generated_voice_id}" onclick="saveDesignedVoice('${p.generated_voice_id}', ${i+1}, this)">选用</button>
+      </div>
+    `).join('');
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '✨ 生成 3 个 ElevenLabs 声线小样试听';
+  }
+}
+
+async function saveDesignedVoice(genId, idx, btnEl) {
+  if (!currentCard) return;
+  currentCard.voice_profile = currentCard.voice_profile || { mode: 'design' };
+
+  // Already saved once? Just switch binding locally with 0 latency and no duplicate API call!
+  if (btnEl?.dataset?.savedVoiceId) {
+    currentCard.voice_profile.voice_id = btnEl.dataset.savedVoiceId;
+    currentCard.voice_profile.voice_name = btnEl.dataset.savedVoiceName || `${currentCard.meta.name}_${idx}`;
+    document.querySelectorAll('.preview-save-btn').forEach(b => {
+      b.classList.remove('primary');
+      if (b.dataset.savedVoiceId) b.textContent = '切回此音色';
+    });
+    btnEl.classList.add('primary');
+    btnEl.textContent = '✅ 已选用';
+    updateActiveVoiceLabel();
+    await syncCardToHardware();
+    return;
+  }
+
+  const activeForm = currentCard.forms.find(f => f.form_id === currentCard.active_form_id) || currentCard.forms[0];
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ 绑定中...'; }
+  try {
+    const r = await fetch('/api/voice/save', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        voice_name: `${currentCard.meta.name}_${idx}_${Date.now().toString().slice(-3)}`,
+        voice_description: activeForm.voice_description || currentCard.meta.race,
+        generated_voice_id: genId
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || '保存失败');
+    currentCard.voice_profile.voice_id = d.voice_id;
+    currentCard.voice_profile.voice_name = d.name;
+    if (btnEl) {
+      btnEl.dataset.savedVoiceId = d.voice_id;
+      btnEl.dataset.savedVoiceName = d.name;
+      document.querySelectorAll('.preview-save-btn').forEach(b => {
+        b.classList.remove('primary');
+        if (b !== btnEl && b.dataset.savedVoiceId) b.textContent = '切回此音色';
+      });
+      btnEl.classList.add('primary');
+      btnEl.textContent = '✅ 已选用';
+    }
+    updateActiveVoiceLabel();
+    await syncCardToHardware();
+    loadLibraryVoices();
+  } catch (e) {
+    alert(e.message);
+    if (btnEl) btnEl.textContent = '选用';
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
+async function cloneFromUpload() {
+  const filesInput = document.getElementById('ivcFiles');
+  const name = document.getElementById('ivcName').value.trim() || (currentCard ? `${currentCard.meta.name}_克隆` : '自定义克隆声线');
+  if (!filesInput.files || !filesInput.files.length) return alert('请先选择 1 个或多个音频文件！');
+  const btn = document.getElementById('ivcBtn');
+  btn.disabled = true; btn.textContent = '🧬 克隆中...';
+  try {
+    const fd = new FormData();
+    fd.append('voice_name', name);
+    fd.append('description', currentCard ? `${currentCard.meta.race} ${currentCard.meta.name}` : '');
+    for (const f of filesInput.files) fd.append('files', f, f.name);
+    const r = await fetch('/api/voice/clone-upload', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || '克隆失败');
+    currentCard.voice_profile.voice_id = d.voice_id;
+    currentCard.voice_profile.voice_name = d.name;
+    updateActiveVoiceLabel();
+    await loadLibraryVoices();
+    setVoiceTab('preset');
+    alert(`✅ 克隆成功！已绑定声线「${d.name}」，并加入你的 Type 试听库。`);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🧬 一键克隆';
+  }
+}
+
+let isCoreS3PTT = false;
+
+function disableMacMic() {
+  // Immediately release any open Mac browser microphone stream when CoreS3 is connected
+  clearInterval(liveTimer);
+  if (liveRecorder && liveRecorder.state === 'recording') {
+    try { liveRecorder.stop(); } catch (e) {}
+  }
+  if (liveStream) {
+    try { liveStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    liveStream = null;
+  }
+  if (liveAudioCtx) {
+    liveAudioCtx.close().catch(() => {});
+    liveAudioCtx = null;
+  }
+  if (pttRecorder && pttRecorder.state === 'recording') {
+    try { pttRecorder.stop(); } catch (e) {}
+  }
+}
+
+async function startPTT(ev) {
+  if (ev) ev.preventDefault();
+  if (isPTT) return;
+  isPTT = true;
+  const btn = document.getElementById('pttBtn');
+  if (cores3Connected) {
+    isCoreS3PTT = true;
+    btn.classList.add('recording'); btn.textContent = '🔴 CoreS3 录音中... 松开发送';
+    await syncCardToHardware();
+    await fetch('/api/hardware/ptt/start', { method: 'POST' }).catch(() => {});
+    return;
+  }
+  isCoreS3PTT = false;
+  btn.classList.add('recording'); btn.textContent = '🔴 Mac 录音中... 松开发送';
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  pttChunks = [];
+  pttRecorder = new MediaRecorder(stream);
+  pttRecorder.ondataavailable = e => { if (e.data.size) pttChunks.push(e.data); };
+  pttRecorder.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(pttChunks, { type: 'audio/webm' });
+    if (blob.size > 500) await performRP({ audioBlob: blob });
+  };
+  pttRecorder.start();
+}
+
+async function stopPTT(ev) {
+  if (ev) ev.preventDefault();
+  if (!isPTT) return;
+  isPTT = false;
+  const btn = document.getElementById('pttBtn');
+  btn.classList.remove('recording'); btn.textContent = '🎙️ 按住单句精演';
+  if (isCoreS3PTT) {
+    isCoreS3PTT = false;
+    try {
+      const r = await fetch('/api/hardware/ptt/stop', { method: 'POST' });
+      const d = await r.json();
+      const hint = document.getElementById('hwSyncHint');
+      if (d.empty && hint) hint.textContent = '⚠️ 刚才按住说话未检测到 CoreS3 语音，请靠近板子麦克风再试一次。';
+      else if (hint) hint.textContent = `🟡 已收到 CoreS3 录音（${(d.wav_bytes/32000).toFixed(1)}秒），AI 正在转译配音...`;
+    } catch (e) {}
+    return;
+  }
+  if (pttRecorder && pttRecorder.state === 'recording') pttRecorder.stop();
+}
+
+// ── Live Simultaneous Interpreter (VAD auto-chunking + ordered playback queue) ──
+let liveActive = false;
+let liveStream = null, liveAudioCtx = null, liveAnalyser = null, liveTimer = null;
+let liveRecorder = null, liveChunks = [], liveSpeaking = false, liveSilenceMs = 0, liveSpeechMs = 0;
+const audioPlayQueue = [];
+let isPlayingQueue = false;
+
+function enqueueLiveAudio(b64, mime) {
+  if (!b64) return;
+  audioPlayQueue.push({ b64, mime: mime || 'audio/mpeg' });
+  if (!isPlayingQueue) playNextInQueue();
+}
+
+async function playNextInQueue() {
+  if (!audioPlayQueue.length) { isPlayingQueue = false; return; }
+  isPlayingQueue = true;
+  const item = audioPlayQueue.shift();
+  await playAudioWithLipSync(item.b64, item.mime);
+  playNextInQueue();
+}
+
+let cores3Connected = false;
+
+async function toggleLiveInterpreter() {
+  const btn = document.getElementById('liveBtn');
+  const st = document.getElementById('liveStatus');
+  if (liveActive) {
+    liveActive = false;
+    clearInterval(liveTimer);
+    if (liveRecorder && liveRecorder.state === 'recording') liveRecorder.stop();
+    if (liveStream) liveStream.getTracks().forEach(t => t.stop());
+    if (liveAudioCtx) liveAudioCtx.close().catch(() => {});
+    await fetch('/api/hardware/live', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: false }),
+    }).catch(() => {});
+    btn.className = 'btn teal';
+    btn.textContent = '🟢 开启实时同传（一边说一边译）';
+    st.style.display = 'none';
+    return;
+  }
+
+  // Route by selected input source: when CoreS3 is connected, Mac mic is strictly disabled!
+  const inputPref = cores3Connected ? 'cores3' : (document.getElementById('audioInputSource')?.value || 'cores3');
+  if (inputPref === 'cores3') {
+    if (!cores3Connected) {
+      alert('CoreS3 尚未连接！请检查 USB-C 数据线（或把输入切换为「💻 Mac 浏览器麦克风」）。');
+      return;
+    }
+    disableMacMic();
+    liveActive = true;
+    await syncCardToHardware();
+    await fetch('/api/hardware/live', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: true }),
+    }).catch(() => {});
+    btn.className = 'btn danger';
+    btn.textContent = '⏹️ 停止实时同传（CoreS3 按住说话就绪）';
+    st.style.display = 'block';
+    st.textContent = '📟 CoreS3 已接管话筒（Mac 话筒已关闭）｜请按住 CoreS3 屏幕圆形按钮说话，松手自动转译播报！';
+    return;
+  }
+
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = liveAudioCtx.createMediaStreamSource(liveStream);
+    liveAnalyser = liveAudioCtx.createAnalyser();
+    liveAnalyser.fftSize = 1024;
+    src.connect(liveAnalyser);
+
+    liveActive = true;
+    liveSpeaking = false; liveSilenceMs = 0; liveSpeechMs = 0;
+    btn.className = 'btn danger';
+    btn.textContent = '⏹️ 停止实时同传（聆听中...）';
+    st.style.display = 'block';
+    st.textContent = '🎧 实时同传已开启：请自然开口说话，停顿 0.75 秒自动极速转译发声（支持克林贡语/鱼人语/猫语）';
+
+    const buf = new Uint8Array(liveAnalyser.fftSize);
+    let macTick = 0;
+    liveTimer = setInterval(() => {
+      if (!liveActive) return;
+      // Mute Mac mic VAD while avatar audio is playing out of Mac speaker to prevent echo loops!
+      if (isAvatarSpeakingLocal) {
+        if (liveSpeaking && liveRecorder && liveRecorder.state === 'recording') {
+          liveSpeaking = false;
+          liveRecorder.stop();
+        }
+        return;
+      }
+      liveAnalyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+      const rms = Math.sqrt(sum / buf.length);
+      const lvl = Math.min(100, Math.round(rms * 420));
+
+      if (rms > 0.025) {
+        liveSilenceMs = 0;
+        const mouthOpen = ((macTick++ % 2) === 0) || lvl > 45;
+        setAvatarVisual(mouthOpen, 'user_speaking', lvl);
+        if (!liveSpeaking) {
+          liveSpeaking = true; liveSpeechMs = 0; liveChunks = [];
+          liveRecorder = new MediaRecorder(liveStream);
+          liveRecorder.ondataavailable = e => { if (e.data.size) liveChunks.push(e.data); };
+          liveRecorder.onstop = () => {
+            const blob = new Blob(liveChunks, { type: 'audio/webm' });
+            if (blob.size > 1500) sendLiveChunk(blob);
+          };
+          liveRecorder.start();
+          st.textContent = '🔴 Mac 麦克风正在聆听你的说话...';
+        }
+        liveSpeechMs += 80;
+        if (liveSpeechMs >= 3800) {
+          liveSpeaking = false;
+          if (liveRecorder && liveRecorder.state === 'recording') liveRecorder.stop();
+          setAvatarVisual(false, 'thinking', 20);
+          st.textContent = '⚡ 实时切片转译中，请继续说...';
+        }
+      } else if (liveSpeaking) {
+        setAvatarVisual(false, 'user_speaking', Math.min(20, lvl));
+        liveSilenceMs += 80;
+        if (liveSilenceMs >= 420) {
+          liveSpeaking = false;
+          if (liveRecorder && liveRecorder.state === 'recording') liveRecorder.stop();
+          setAvatarVisual(false, 'thinking', 25);
+          st.textContent = '⚡ 实时转译发声中...（随时继续开口）';
+        }
+      } else {
+        setAvatarVisual(false, 'idle', Math.min(15, lvl));
+      }
+    }, 80);
+  } catch (e) {
+    alert('麦克风权限获取失败: ' + e.message);
+  }
+}
+
+async function sendLiveChunk(blob) {
+  if (!currentCard) return;
+  try {
+    const fd = new FormData();
+    fd.append('card_json', JSON.stringify(currentCard));
+    fd.append('player_tier', playerTier);
+    fd.append('speed', document.getElementById('speedSlider')?.value || '1.15');
+    fd.append('drama', document.getElementById('dramaSlider')?.value || '0.72');
+    fd.append('acting_style', actingStyle);
+    fd.append('voice_engine', document.getElementById('voiceEngineSelect')?.value || 'minimax_cn');
+    fd.append('reverb', document.getElementById('reverbToggle')?.checked ? 'true' : 'false');
+    fd.append('audio', blob, 'live.webm');
+    const r = await fetch('/api/rp/live-chunk', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok || d.skipped) {
+      if (!isAvatarSpeakingLocal) setAvatarVisual(false, 'idle', 0);
+      return;
+    }
+    appendMessage(d, true);
+    if (d.audio_base64) enqueueLiveAudio(d.audio_base64, d.audio_mime);
+  } catch (e) {
+    console.error('live chunk err:', e);
+    if (!isAvatarSpeakingLocal) setAvatarVisual(false, 'idle', 0);
+  }
+}
+
+function quickSay(txt) {
+  document.getElementById('textInput').value = txt;
+  sendTextRP();
+}
+
+async function sendTextRP() {
+  const txt = document.getElementById('textInput').value.trim();
+  if (!txt) return;
+  document.getElementById('textInput').value = '';
+  await performRP({ text: txt });
+}
+
+async function performRP({ text = '', audioBlob = null }) {
+  if (!currentCard) return;
+  const btn = document.getElementById('sendTextBtn');
+  btn.disabled = true; btn.textContent = '飙戏中...';
+  try {
+    const fd = new FormData();
+    fd.append('card_json', JSON.stringify(currentCard));
+    fd.append('player_tier', playerTier);
+    fd.append('text_input', text);
+    fd.append('speed', document.getElementById('speedSlider')?.value || '1.12');
+    fd.append('drama', document.getElementById('dramaSlider')?.value || '0.65');
+    fd.append('acting_style', actingStyle);
+    fd.append('voice_engine', document.getElementById('voiceEngineSelect')?.value || 'minimax_cn');
+    fd.append('reverb', document.getElementById('reverbToggle')?.checked ? 'true' : 'false');
+    if (audioBlob) fd.append('audio', audioBlob, 'ptt.webm');
+
+    const r = await fetch('/api/rp/perform', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || '演出失败');
+    appendMessage(d);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '演出';
+  }
+}
+
+function appendMessage(d, skipAutoplay = false) {
+  const feed = document.getElementById('feed');
+  const isNonHuman = d.language_mode === 'non_human_strict';
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isNonHuman ? 'non-human' : '');
+  const audioHtml = d.audio_base64
+    ? `<audio controls src="data:${d.audio_mime||'audio/mpeg'};base64,${d.audio_base64}"></audio>`
+    : `<div style="font-size:11px; color:#fcd34d; margin-top:6px;">🔇 ${d.audio_status === 'missing_elevenlabs_key' ? '填入 ElevenLabs API Key 后即可自动发声（点击右上角配置）' : d.audio_status}</div>`;
+
+  div.innerHTML = `
+    <div class="msg-meta">
+      <span>${currentCard.meta.name} · <b>${d.active_form_name}</b> ${d.source === 'cores3_mic' ? '📟CoreS3' : ''} ${d.latency_ms ? `⚡${(d.latency_ms.total_ms/1000).toFixed(2)}s (转译${(d.latency_ms.llm_ms/1000).toFixed(2)}s+配音${(d.latency_ms.tts_ms/1000).toFixed(2)}s)` : ''} ${d.live_chunk ? '🟢实时同传' : ''} ${d.veteran_passthrough ? '🛡️资深原词直出' : (d.fast_path ? '⚡经典台词快路径' : '')}</span>
+      <span>原话:「${d.heard_text}」 · 情绪: ${d.detected_emotion} ${d.audio_tag||''} ${d.voice_debug ? `· 🎙️${d.voice_debug.voice_id.replace('mm:','')} (${d.voice_debug.emotion}, ${d.voice_debug.speed}x, 强度${d.voice_debug.intensity>=0?'+':''}${d.voice_debug.intensity})` : ''}</span>
+    </div>
+    <div class="msg-line">${d.rp_line}</div>
+    <div class="msg-emote">${d.emote}</div>
+    ${d.acting_direction ? `<div style="font-size:11px; color:#f472b6; margin-top:4px;">🎬 人设动态导演：${d.acting_direction}</div>` : ''}
+    ${d.inner_meaning ? `<div class="msg-inner">💭 意译心声：${d.inner_meaning}</div>` : ''}
+    ${d.sfx_prompt ? `<div style="font-size:11px; color:#a78bfa; margin-top:4px;">🔊 非人音效提示：${d.sfx_prompt}</div>` : ''}
+    ${audioHtml}
+    ${d.lore_tip ? `<div class="msg-tip">📖 艾泽拉斯小彩蛋：${d.lore_tip}</div>` : ''}
+  `;
+  feed.prepend(div);
+  if (d.audio_base64 && !skipAutoplay) {
+    playAudioWithLipSync(d.audio_base64, d.audio_mime);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// Avatar Generation + CoreS3 Hardware WebSocket + Lip-Sync Animation
+// ══════════════════════════════════════════════════════════════════════
+let hwWS = null;
+let avatarIdleSrc = null;
+let avatarTalkSrc = null;
+let currentAvatarKey = null;
+let avatarGenSeq = 0;
+let lipSyncAudioCtx = null;
+let isAvatarSpeakingLocal = false;
+
+function setAvatarVisual(mouthOpen, stateMode, level = 0) {
+  const img = document.getElementById('avatarImg');
+  const box = document.getElementById('avatarBox');
+  const badge = document.getElementById('hwStateBadge');
+  const fill = document.getElementById('hwMeterFill');
+  if (img && avatarIdleSrc) {
+    const targetSrc = (mouthOpen && avatarTalkSrc) ? avatarTalkSrc : avatarIdleSrc;
+    if (img.src !== targetSrc) img.src = targetSrc;
+  }
+  if (box) {
+    box.classList.toggle('user-talking', stateMode === 'user_speaking');
+    box.classList.toggle('avatar-talking', stateMode === 'avatar_speaking');
+    box.classList.toggle('thinking', stateMode === 'thinking');
+    box.classList.toggle('mouth-bounce', Boolean(mouthOpen));
+  }
+  if (fill) {
+    fill.style.width = `${Math.max(0, Math.min(100, level))}%`;
+    fill.style.background = stateMode === 'avatar_speaking'
+      ? 'linear-gradient(90deg, #a855f7, #f472b6)'
+      : (stateMode === 'thinking' ? 'linear-gradient(90deg, #f59e0b, #fbbf24)' : 'linear-gradient(90deg, #22c55e, #38bdf8)');
+  }
+  if (badge) {
+    if (stateMode === 'user_speaking') { badge.textContent = '🟢 你正在说话'; badge.style.color = '#86efac'; }
+    else if (stateMode === 'thinking') { badge.textContent = '🟡 AI 转译中...'; badge.style.color = '#fcd34d'; }
+    else if (stateMode === 'avatar_speaking') { badge.textContent = '🟣 角色发声中'; badge.style.color = '#e9d5ff'; }
+    else { badge.textContent = '⚪ 待机监听中'; badge.style.color = '#cbd5e1'; }
+  }
+}
+
+function sendHWState(state, mouthLevel = 0) {
+  if (hwWS && hwWS.readyState === WebSocket.OPEN) {
+    hwWS.send(JSON.stringify({ type: 'set_state', state, mouth_level: Math.round(mouthLevel) }));
+  }
+}
+
+async function setHardwareVad(mode) {
+  try {
+    await fetch('/api/hardware/vad', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: parseInt(mode, 10) || 0 }),
+    });
+  } catch (e) {}
+}
+
+async function syncCardToHardware() {
+  if (!currentCard) return;
+  try {
+    await fetch('/api/hardware/sync-card', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        card: currentCard,
+        player_tier: playerTier,
+        speed: parseFloat(document.getElementById('speedSlider')?.value || '1.15'),
+        drama: parseFloat(document.getElementById('dramaSlider')?.value || '0.72'),
+        acting_style: actingStyle,
+        voice_engine: document.getElementById('voiceEngineSelect')?.value || 'minimax_cn',
+        director_mode: false,
+        avatar_key: currentAvatarKey,
+        style: document.getElementById('avatarStyleSelect')?.value || 'cartoon_chibi',
+        live_enabled: Boolean(liveActive),
+      }),
+    });
+  } catch (e) {}
+}
+
+async function generateAvatar(forceRefresh = false) {
+  if (!currentCard) return;
+  const seq = ++avatarGenSeq;
+  const style = document.getElementById('avatarStyleSelect')?.value || 'cartoon_chibi';
+  const btn = document.getElementById('regenAvatarBtn');
+  const ph = document.getElementById('avatarPlaceholder');
+  const img = document.getElementById('avatarImg');
+  const hint = document.getElementById('hwSyncHint');
+
+  if (btn) { btn.disabled = true; btn.textContent = '🎨 生成中...'; }
+  if (ph && !avatarIdleSrc) { ph.style.display = 'flex'; ph.textContent = '🎨 正在根据角色卡绘制形象...'; }
+  if (hint) hint.textContent = '正在生成双帧角色形象（闭嘴/张嘴）并同步至 CoreS3...';
+
+  try {
+    const r = await fetch('/api/avatar/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ card: currentCard, style, force_refresh: forceRefresh, push_to_cores3: true }),
+    });
+    const d = await r.json();
+    if (seq !== avatarGenSeq) return;
+    if (!r.ok) throw new Error(d.detail || '形象生成失败');
+
+    avatarIdleSrc = `data:image/jpeg;base64,${d.idle_base64}`;
+    avatarTalkSrc = `data:image/jpeg;base64,${d.talk_base64}`;
+    currentAvatarKey = d.cache_key;
+
+    if (img) { img.src = avatarIdleSrc; img.style.display = 'block'; }
+    if (ph) ph.style.display = 'none';
+    if (hint) {
+      hint.textContent = d.pushed_to_cores3
+        ? `✅ 形象已同步到 CoreS3 屏幕（${d.cached ? '缓存秒加载' : '全新绘制'}）· 直接对着板子说话即可！`
+        : `✅ 形象已生成（${d.cached ? '缓存' : '新绘制'}）· 等待 CoreS3 连接后自动推屏`;
+    }
+    await syncCardToHardware();
+  } catch (e) {
+    if (hint) hint.textContent = '⚠️ 形象生成失败: ' + e.message;
+  } finally {
+    if (btn && seq === avatarGenSeq) { btn.disabled = false; btn.textContent = '🎨 重绘并推送屏幕'; }
+  }
+}
+
+let selectedSinkId = '';
+
+async function refreshAudioOutputs() {
+  const sel = document.getElementById('audioOutputSink');
+  if (!sel || !navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const outs = devs.filter(d => d.kind === 'audiooutput');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">🔊 跟随 Mac 默认（扬声器 / 蓝牙耳机）</option>' +
+      outs.filter(d => d.deviceId && d.deviceId !== 'default').map(d =>
+        `<option value="${d.deviceId}">🎧 ${d.label || '音频输出设备'}</option>`
+      ).join('');
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  } catch (e) {}
+}
+
+async function applyAudioOutputSink() {
+  const sel = document.getElementById('audioOutputSink');
+  selectedSinkId = sel?.value || '';
+  if (lipSyncAudioCtx && typeof lipSyncAudioCtx.setSinkId === 'function') {
+    try { await lipSyncAudioCtx.setSinkId(selectedSinkId); } catch (e) {}
+  }
+}
+
+function onAudioInputChanged() {
+  if (liveActive) {
+    toggleLiveInterpreter().then(() => toggleLiveInterpreter());
+  }
+}
+
+if (navigator.mediaDevices) {
+  navigator.mediaDevices.addEventListener?.('devicechange', refreshAudioOutputs);
+  setTimeout(refreshAudioOutputs, 600);
+}
+
+function playAudioWithLipSync(b64, mime) {
+  if (!b64) return Promise.resolve();
+  return new Promise(async (resolve) => {
+    try {
+      if (!lipSyncAudioCtx) lipSyncAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (selectedSinkId && typeof lipSyncAudioCtx.setSinkId === 'function') {
+        try { await lipSyncAudioCtx.setSinkId(selectedSinkId); } catch (e) {}
+      }
+      if (lipSyncAudioCtx.state === 'suspended') await lipSyncAudioCtx.resume();
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+
+      const audioBuf = await lipSyncAudioCtx.decodeAudioData(arr.buffer.slice(0));
+      const source = lipSyncAudioCtx.createBufferSource();
+      source.buffer = audioBuf;
+      const analyser = lipSyncAudioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      analyser.connect(lipSyncAudioCtx.destination);
+
+      isAvatarSpeakingLocal = true;
+      const data = new Uint8Array(analyser.fftSize);
+      let tick = 0;
+      const timer = setInterval(() => {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        const lvl = Math.min(100, Math.round(rms * 380));
+        const open = lvl > 14 && (((tick++ % 2) === 0) || lvl > 42);
+        setAvatarVisual(open, 'avatar_speaking', lvl);
+        sendHWState('avatar_speaking', lvl);
+      }, 65);
+
+      source.onended = () => {
+        clearInterval(timer);
+        isAvatarSpeakingLocal = false;
+        setAvatarVisual(false, 'idle', 0);
+        sendHWState('idle', 0);
+        resolve();
+      };
+      source.start();
+    } catch (e) {
+      const a = new Audio(`data:${mime || 'audio/mpeg'};base64,${b64}`);
+      isAvatarSpeakingLocal = true;
+      sendHWState('avatar_speaking', 65);
+      setAvatarVisual(true, 'avatar_speaking', 65);
+      const done = () => {
+        isAvatarSpeakingLocal = false;
+        setAvatarVisual(false, 'idle', 0);
+        sendHWState('idle', 0);
+        resolve();
+      };
+      a.onended = a.onerror = done;
+      a.play().catch(done);
+    }
+  });
+}
+
+function updateCoreS3Pill(st) {
+  cores3Connected = Boolean(st.connected);
+  const pill = document.getElementById('pillCoreS3');
+  const hint = document.getElementById('hwSyncHint');
+  const inSel = document.getElementById('audioInputSource');
+  const macOpt = inSel ? [...inSel.options].find(o => o.value === 'mac') : null;
+  if (!pill) return;
+  if (st.connected) {
+    // Strictly shut down Mac browser microphone whenever CoreS3 is connected
+    disableMacMic();
+    if (inSel) inSel.value = 'cores3';
+    if (macOpt) {
+      macOpt.disabled = true;
+      macOpt.textContent = '💻 Mac 话筒（已接入 CoreS3，自动关闭）';
+    }
+    pill.textContent = `📟 CoreS3 已连接 (${(st.port || '').replace('/dev/', '')})`;
+    pill.className = 'pill ok';
+    if (hint) {
+      hint.textContent = '✅ CoreS3 已接入（Mac 话筒已自动关闭）· 按住 CoreS3 屏幕下方圆形按钮说话，松手即刻转译播报！';
+    }
+  } else {
+    if (macOpt) {
+      macOpt.disabled = false;
+      macOpt.textContent = '💻 Mac 浏览器麦克风';
+    }
+    pill.textContent = '💻 Mac 本机音频模式 (麦→扬声器)';
+    pill.className = 'pill ok';
+    if (hint) {
+      hint.textContent = '💻 当前使用 Mac 麦克风输入 + Mac 扬声器输出：点击下方「🟢 开启实时同传」即可说话联动角色张嘴与发声！';
+    }
+  }
+}
+
+function connectHardwareWS() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  hwWS = new WebSocket(`${proto}//${location.host}/ws/hardware`);
+  hwWS.onopen = () => {
+    // Re-sync active card & live_enabled state after any backend restart/reconnect
+    if (currentCard) syncCardToHardware();
+  };
+  hwWS.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'cores3_status') {
+        updateCoreS3Pill(msg);
+      } else if (msg.type === 'cores3_telemetry') {
+        if (!isAvatarSpeakingLocal) {
+          const t = msg.telemetry || {};
+          const mode = t.vad_active ? 'user_speaking' : (t.state || 'idle');
+          setAvatarVisual(Boolean(t.mouth_open), mode, t.level || 0);
+        }
+      } else if (msg.type === 'cores3_thinking') {
+        if (!isAvatarSpeakingLocal) setAvatarVisual(false, 'thinking', 25);
+        const hint = document.getElementById('hwSyncHint');
+        if (hint) hint.textContent = '🟡 CoreS3 收音完成，AI 正在转译并合成角色语音...';
+      } else if (msg.type === 'cores3_rp_result' && msg.result) {
+        appendMessage(msg.result, false);
+        const hint = document.getElementById('hwSyncHint');
+        if (hint) hint.textContent = '✅ CoreS3 转译完成，已从 Mac / 蓝牙耳机播报！';
+      } else if (msg.type === 'cores3_skipped') {
+        const hint = document.getElementById('hwSyncHint');
+        if (hint) hint.textContent = '⚠️ CoreS3 收到环境杂音/未识别到有效说话，已忽略。';
+      } else if (msg.type === 'cores3_error') {
+        const hint = document.getElementById('hwSyncHint');
+        if (hint) hint.textContent = '❌ CoreS3 处理出错: ' + (msg.error || '未知错误');
+      } else if (msg.type === 'cores3_avatar_synced') {
+        const hint = document.getElementById('hwSyncHint');
+        if (hint) hint.textContent = '✅ 角色双帧形象已推送至 CoreS3 屏幕，直接对着麦克风说话即可！';
+      } else if (msg.type === 'cores3_touch' && msg.action === 2 && currentCard?.forms?.length > 1) {
+        // Tap avatar on CoreS3 screen to cycle druid/character forms!
+        const idx = currentCard.forms.findIndex(f => f.form_id === currentCard.active_form_id);
+        const nextForm = currentCard.forms[(idx + 1) % currentCard.forms.length];
+        switchForm(nextForm.form_id);
+      }
+    } catch (e) {}
+  };
+  hwWS.onclose = () => {
+    setTimeout(connectHardwareWS, 2000);
+  };
+}
+
+function openKeyModal() { document.getElementById('keyModal').classList.add('show'); }
+function closeKeyModal() { document.getElementById('keyModal').classList.remove('show'); }
+async function saveELKey() {
+  const key = document.getElementById('elKeyInput').value.trim();
+  const msg = document.getElementById('keyMsg');
+  msg.textContent = '验证中...';
+  const r = await fetch('/api/config/elevenlabs-key', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ elevenlabs_api_key: key })
+  });
+  const d = await r.json();
+  if (r.ok) {
+    msg.style.color = '#86efac'; msg.textContent = '✅ 验证成功！';
+    await refreshStatus();
+    await loadLibraryVoices();
+    setTimeout(closeKeyModal, 600);
+  } else {
+    msg.style.color = '#fca5a5'; msg.textContent = '❌ ' + (d.detail || '验证失败');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
